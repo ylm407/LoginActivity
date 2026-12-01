@@ -10,19 +10,19 @@ import kotlinx.coroutines.withContext
 class TodoRepository(context: Context) {
 
     // 和 UserRepository 拿的是同一个 DbHelper 单例
-    private val helper = DbHelper.get(context.applicationContext)
+    private val helper = DbHelper.get(context.applicationContext)//向系统索要整个应用程序Application级别的全局上下文，
     suspend fun listByUser(userId: Long): List<Todo> = withContext(Dispatchers.IO) {
-        helper.readableDatabase.query(
-            DbHelper.TABLE_TODOS,
-            null,
-            "userId = ?",
-            arrayOf(userId.toString()),
-            null,
-            null,
-            "isDone ASC, deadline ASC"
+        helper.readableDatabase.query(//拿着只读权限，按照指定条件去数据库里“搜数据”，最后拿到一个“结果集指针”（Cursor）
+            DbHelper.TABLE_TODOS,       // ① 表名     → FROM todos
+            null,                       // ② 要哪些列  → null = 全部（）
+            "userId = ?",               // ③ 筛选条件  → WHERE userId = ?
+            arrayOf(userId.toString()), // ④ 把值填进 ? → 拆开写是为了防 SQL 注入
+            null,                       // ⑤ 不用分组
+            null,                       // ⑥ 不用分组后过滤
+            "isDone ASC, deadline ASC"  // ⑦ 排序→ 未完成在前，再按截止时间早的在前
         ).use { cursor ->
-            buildList {
-                while (cursor.moveToNext()) add(cursor.toTodo())
+            buildList {//创建一个可变动态列表作为接收者
+                while (cursor.moveToNext()) add(cursor.toTodo())//游标遍历，将每行数据添加到列表中
             }
         }
     }
@@ -36,7 +36,7 @@ class TodoRepository(context: Context) {
             null,
             null,
             null
-        ).use { cursor ->
+        ).use { cursor ->//自动关闭 Cursor
             if (cursor.moveToFirst()) cursor.toTodo() else null
         }
     }
@@ -44,7 +44,7 @@ class TodoRepository(context: Context) {
     suspend fun insert(todo: Todo): Long = withContext(Dispatchers.IO) {
         helper.writableDatabase.insert(DbHelper.TABLE_TODOS, null, todo.toValues())
     }
-
+//增加待办
     suspend fun update(todo: Todo): Int = withContext(Dispatchers.IO) {
         helper.writableDatabase.update(
             DbHelper.TABLE_TODOS,
@@ -53,7 +53,7 @@ class TodoRepository(context: Context) {
             arrayOf(todo.id.toString())
         )
     }
-
+//更新待办
 
     suspend fun delete(id: Long): Int = withContext(Dispatchers.IO) {
         helper.writableDatabase.delete(
@@ -62,10 +62,10 @@ class TodoRepository(context: Context) {
             arrayOf(id.toString())
         )
     }
-
-    suspend fun setDone(id: Long, done: Boolean): Int = withContext(Dispatchers.IO) {
-        val values = ContentValues().apply {
-            put("isDone", if (done) 1 else 0)
+//删除待办
+    suspend fun setDone(id: Long, done: Boolean): Int = withContext(Dispatchers.IO) {//挂起函数，返回 Int
+        val values = ContentValues().apply {//Android 提供的一个键值对容器，专门用来存放新的数据库列名和对应的值
+            put("isDone", if (done) 1 else 0)//ContentValues 类的一个实例方法，存放要写入库的数据
         }
         helper.writableDatabase.update(
             DbHelper.TABLE_TODOS,
@@ -94,7 +94,7 @@ class TodoRepository(context: Context) {
             }
         }
     }
-
+//给“重建提醒”生成一份正确的待办清单
     private fun Todo.toValues(): ContentValues = ContentValues().apply {
         put("userId", userId)
         put("title", title)
@@ -114,5 +114,5 @@ class TodoRepository(context: Context) {
         deadline = getLong(getColumnIndexOrThrow("deadline")),
         remindBeforeMinutes = getInt(getColumnIndexOrThrow("remindBeforeMinutes")),
         isDone = getInt(getColumnIndexOrThrow("isDone")) == 1
-    )
+    )//定义了一个扩展函数，作用是把数据库查询结果中的一行数据（Cursor），转换成一个 Todo 对象
 }

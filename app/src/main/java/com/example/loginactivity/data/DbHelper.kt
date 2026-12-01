@@ -8,16 +8,16 @@ class DbHelper private constructor(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
+        db.execSQL(     //直接执行一条原生的 SQL 语句，并且这条语句不会返回任何查询结果
             """
             CREATE TABLE $TABLE_USERS (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,/**待办自己的编号。数据库自动发（1、2、3…），全表唯一。*/
                 username TEXT NOT NULL UNIQUE,
                 password TEXT NOT NULL,
                 nickname TEXT NOT NULL DEFAULT '',
                 email TEXT NOT NULL DEFAULT ''
             )
-            """.trimIndent()
+            """.trimIndent()//去掉字符串前的空格
         )
 //建立一个用户表，包含用户名，密码，昵称，邮箱
 

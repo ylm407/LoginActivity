@@ -86,21 +86,20 @@ class AddEditTodoActivity : AppCompatActivity() {
         spinnerRemind = findViewById(R.id.spinnerRemind)
         btnPickDeadline = findViewById(R.id.btnPickDeadline)
         tvDeadline = findViewById(R.id.tvDeadline)
-        btnSave = findViewById(R.id.btnSave)
+        btnSave = findViewById(R.id.btnSave)//把 XML 里画的控件，接入 Kotlin 代码里的变量
     }
 
-    /**
-     * 全屏边到边后 windowSoftInputMode=adjustResize 不再生效，
-     * 需要自己把根布局的底部抬起一个键盘高度，否则保存按钮会被键盘盖住。
-     */
     private fun applyImeInsets() {
         val root = findViewById<View>(R.id.root)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(root)//设置窗口insets的监听器
+        { view, insets ->
             view.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             insets
         }
-    }
-
+    }/**
+     * 全屏边到边后 windowSoftInputMode=adjustResize 不再生效，
+     * 需要自己把根布局的底部抬起一个键盘高度，否则保存按钮会被键盘盖住。
+     */
     private fun setupToolbar() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { finish() }

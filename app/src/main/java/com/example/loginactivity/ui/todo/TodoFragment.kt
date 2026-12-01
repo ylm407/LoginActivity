@@ -30,9 +30,9 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        repository = TodoRepository(requireContext())
+        repository = TodoRepository(requireContext())//调用构造函数创建对象，然后赋值给 repository 这个属性
         userId = SessionManager(requireContext()).currentUserId()//获取当前登录用户的 ID，并赋值给你之前声明的那个 userId 变量。
-        emptyView = view.findViewById(R.id.tvEmpty)//
+        emptyView = view.findViewById(R.id.tvEmpty)
 
         adapter = TodoAdapter(
             onClick = { todo -> openEditor(todo.id) },
@@ -56,7 +56,7 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
     }
 
     private fun loadTodos() {
-        viewLifecycleOwner.lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {//协程启动
             val todos = repository.listByUser(userId)
             adapter.submitList(todos)
             emptyView.visibility = if (todos.isEmpty()) View.VISIBLE else View.GONE
