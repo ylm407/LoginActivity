@@ -6,15 +6,10 @@ import android.content.Context
 import android.content.Intent
 import com.example.loginactivity.R
 import com.example.loginactivity.data.Todo
-
-/**
- * 用 AlarmManager 在「截止时间 - 提前量」触发一条广播，广播里再发通知。
- *
- * 这里用非精确的 set()：Android 12+ 用精确闹钟需要额外申请特殊权限，
- * 课程演示用非精确版本已经够用，代价是可能晚几十秒到几分钟。
- */
 object AlarmScheduler {
-
+/**闹钟/定时提醒调度器。它的核心作用是：计算出一个未来的时间点，
+ * 让系统在app关闭时也能发送通知
+ * */
     fun schedule(context: Context, todo: Todo) {
         val triggerAt = todo.deadline - todo.remindBeforeMinutes * 60_000L
         if (triggerAt <= System.currentTimeMillis()) return

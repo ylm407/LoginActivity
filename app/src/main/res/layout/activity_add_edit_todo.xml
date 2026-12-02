@@ -5,18 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!--
-        顶部标题栏
-        id=toolbar            代码里 setupToolbar() 通过 findViewById(R.id.toolbar) 拿到它
-        layout_height         问号开头表示"引用主题里的属性值"，actionBarSize 是主题定义的标准标题栏高度（一般 56dp），
-                              不用写死数字，换主题时会自动跟着变
-        layout_width=0dp      ConstraintLayout 里的"撑满"写法，由左右两条约束之间的距离决定宽度，不是零宽
-        三条 constraint       start/end 贴父容器左右边，top 贴父容器顶部，所以它横跨整屏并钉在最上面
-        navigationIcon        左边那个返回箭头图标。注意：图标是这里画的，"点了要干什么"要靠
-                              代码里 toolbar.setNavigationOnClickListener { finish() } 才有反应
-        title                 这里写的是占位文案，onCreate 时会被 setupToolbar() 覆盖成
-                              "新建待办" 或 "编辑待办"（取决于 todoId 是否为 -1）
-    -->
+
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
@@ -35,7 +24,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
-
+<!--它是一个支持垂直滚动的容器。当你的界面内容超过了手机屏幕的高度时，它允许用户上下滑动来查看完整内容
+dp 代表 MATCH_CONSTRAINT（匹配约束）。宽高完全由下面绑定的上下左右约束条件来决定自动拉伸填满-->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
