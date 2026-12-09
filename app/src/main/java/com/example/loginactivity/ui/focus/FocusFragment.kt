@@ -27,10 +27,11 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
     private lateinit var btnStop: MaterialButton  // 结束按钮
 
     private var countDownTimer: CountDownTimer? = null  // 计时器；null 表示当前没在计时
-    private var targetText: String = ""  // 记住目标文案，结束时通知里要用
+    private var targetText: String = ""  //给FocusFragment 对象，在内存中划分一块专门用来存字符串的空间，
+    // 用来记住用户输入的“专注目标”（比如“看书”），以便在计时结束发通知时使用。
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {  // View 创建完成后回调
-        super.onViewCreated(view, savedInstanceState)  // 先让父类做默认处理
+        super.onViewCreated(view, savedInstanceState)  //执行一遍父类（Fragment）里同名的方法
 
         tilTarget = view.findViewById(R.id.tilFocusTarget)  // 绑定 8 个控件
         etTarget = view.findViewById(R.id.etFocusTarget)
@@ -48,25 +49,25 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
     private fun startFocus() {  // 开始一次专注
         if (countDownTimer != null) return  // 已在计时就不重复启动
 
-        val target = etTarget.text?.toString()?.trim().orEmpty()  // 取目标文字、去空格，null 兜成空串
-        val minutes = etMinutes.text?.toString()?.toIntOrNull() ?: 0  // 取分钟数，转不成数字就当 0
+        val target = etTarget.text?.toString()?.trim().orEmpty()//取目标，如果返回值为null就转为“”，防止程序崩溃
+        val minutes = etMinutes.text?.toString()?.toIntOrNull() ?: 0  // 取输入框，转不成数字就使用零当默认值
 
-        tilTarget.error = null  // 先清掉上一次的红色错误
-        tilMinutes.error = null
+        tilTarget.error = null
+        tilMinutes.error = null//清除上一次的旧状态
 
-        if (target.isEmpty()) {  // 目标必填
-            tilTarget.error = getString(R.string.error_target_empty)  // 框下报红提示
+        if (target.isEmpty()) {
+            tilTarget.error = getString(R.string.error_target_empty)
             return
         }
-        if (minutes !in 1..180) {  // 时长限制 1-180 分钟
-            tilMinutes.error = getString(R.string.error_minutes_invalid)  // 框下报红提示
+        if (minutes !in 1..180) {
+            tilMinutes.error = getString(R.string.error_minutes_invalid)
             return
-        }
-
+    }
+//时长限制180分钟之内，否则下面红色文字报错
         targetText = target  // 存起来给结束通知用
         val totalSeconds = minutes * 60  // 分钟换算成秒
 
-        progressTimer.max = totalSeconds  // 进度条满格 = 总秒数
+        progressTimer.max = totalSeconds  // 进度条满格 =设置的总秒数
         progressTimer.progress = totalSeconds  // 一开始满格，之后随剩余时间收缩
         tvTimer.text = TimeUtils.formatClock(totalSeconds)  // 显示成 mm:ss
         btnStart.isEnabled = false  // 计时中不能再点开始
@@ -76,45 +77,47 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)  // 给窗口加常亮标志
         Toast.makeText(requireContext(), R.string.toast_focus_started, Toast.LENGTH_SHORT).show()  // 提示已开始
 
-        countDownTimer = object : CountDownTimer(totalSeconds * 1000L, 1000L) {  // 总时长(毫秒)，每 1000ms 回调一次
-            override fun onTick(millisUntilFinished: Long) {  // 每秒调用一次，参数是剩余毫秒
-                val remainSeconds = (millisUntilFinished / 1000).toInt()  // 毫秒转整秒
-                tvTimer.text = TimeUtils.formatClock(remainSeconds)  // 刷新大字时间
+        countDownTimer = object : CountDownTimer(totalSeconds * 1000L, 1000L) {//构建一个匿名子类因为CountDownTimer 要求单位是毫秒，所以把秒数乘以 1000。
+            // （倒计时总时长，回调间隔时间，每隔一秒，就只系那一次下面的onTick）后面的 L 表示这是一个 Long（长整型）数据，防止数字过大溢出，
+          override fun onTick(millisUntilFinished: Long) {  // 这里的参数是系统给的距离倒计时彻底结束还剩多少毫秒
+                val remainSeconds = (millisUntilFinished / 1000).toInt()  // 毫秒转整秒，因为UI控件大多需要int类型
+                tvTimer.text = TimeUtils.formatClock(remainSeconds)  //刷新界面上的大字时间显示
                 progressTimer.progress = remainSeconds  // 进度条同步收缩
             }
-
-            override fun onFinish() {  // 倒计时归零
+            override fun onFinish() {
                 countDownTimer = null  // 状态复位，否则下次开始会被拦住
-                resetUi()  // 界面复位
+                resetUi()  // 调用下面函数让界面复位
                 if (!isAdded) return  // 页面已脱离时不能取 context，直接返回
                 NotificationHelper.showFocusDone(requireContext(), targetText)  // 发系统通知
                 Toast.makeText(requireContext(), R.string.toast_focus_done, Toast.LENGTH_LONG).show()  // 屏幕内再提示一次
             }
-        }.start()  // start() 真正启动计时
+            //自动结束
+        }.start()  //真正启动计时
     }
-
-    private fun stopFocus(showToast: Boolean) {  // 主动结束（不算完成，不发通知）
-        val wasRunning = countDownTimer != null  // 记住之前是否真在跑
+    /**完成防息屏、状态提示、启动倒计时、高频刷新 U*/
+    private fun stopFocus(showToast: Boolean) {
+        val wasRunning = countDownTimer != null  // 布尔表达式判断闹钟是否在跑并记录，是true否false
         countDownTimer?.cancel()  // 取消计时，不再回调
-        countDownTimer = null
+        countDownTimer = null//把状态重新写为null
         resetUi()
         if (showToast && wasRunning) {  // 只有确实在跑才提示，避免无脑弹 Toast
             Toast.makeText(requireContext(), R.string.toast_focus_stopped, Toast.LENGTH_SHORT).show()
         }
     }
-
-    private fun resetUi() {  // 把界面恢复成未开始的样子
+//主动结束专注
+    private fun resetUi() {
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)  // 清常亮，恢复自动熄屏
         btnStart.isEnabled = true  // 开始按钮可用
         btnStop.isEnabled = false  // 结束按钮变灰
         tvTimer.text = TimeUtils.formatClock(0)  // 时间归零
         progressTimer.progress = 0  // 进度条清空
     }
-
-    override fun onDestroyView() {  // 页面销毁时收尾
+//界面状态复位
+    override fun onDestroyView() {
         countDownTimer?.cancel()  // 必须取消，否则匿名内部类持有 View 会泄漏
         countDownTimer = null
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)  // 走了就别再让屏幕常亮
         super.onDestroyView()
     }
+ //页面销毁是收尾
 }

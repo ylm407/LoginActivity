@@ -31,7 +31,7 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
         super.onViewCreated(view, savedInstanceState)  // 先让父类完成它自己的初始化
 
         repository = TodoRepository(requireContext())//调用构造函数创建对象，然后赋值给 repository 这个属性
-        userId = SessionManager(requireContext()).currentUserId()//获取当前登录用户的 ID，并赋值给你之前声明的那个 userId 变量。
+        userId = SessionManager(requireContext()).currentUserId()//获取当前登录用户的 ID，并赋值给之前声明 userId 变量。
         emptyView = view.findViewById(R.id.tvEmpty)  // 在 Fragment 的布局里按 id 找到"暂无待办"文字
 
         adapter = TodoAdapter(  // 创建适配器，并把三个回调传进去
@@ -39,37 +39,37 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             onLongClick = { todo -> confirmDelete(todo) },  // 长按卡片：弹删除确认框
             onDoneChanged = { todo, done -> updateDone(todo, done) }  // 勾选复选框：改完成状态
         )
-
+/**把执行逻辑传给刚才画好的卡片*/
         val recycler = view.findViewById<RecyclerView>(R.id.recyclerTodo)  // 找到列表控件
-        recycler.layoutManager = LinearLayoutManager(requireContext())  // 告诉列表：竖着线性排列
-        recycler.adapter = adapter  // 把适配器挂上去，列表才知道该画什么
+        recycler.layoutManager = LinearLayoutManager(requireContext())  //
+        recycler.adapter = adapter  //给列表设置适配器
 
         view.findViewById<FloatingActionButton>(R.id.fabAdd).setOnClickListener {  // 右下角"＋"按钮的点击事件
             openEditor(-1L)  // 传 -1 表示新增（编辑页靠这个值区分模式）
         }
     }
-
-    override fun onResume() {  // 页面每次回到前台都会走这里
+/**把列表控件配置好用来展示数据，再给悬浮按钮装上“点击新增”的功能*/
+    override fun onResume() {
         super.onResume()//调用父类 Fragment 中原本的 onResume() 方法
         if (::adapter.isInitialized) loadTodos()//检查这个 lateinit 的变量到底有没有被赋过值
         //// 从新增/编辑页回来时会走到这里，重新查一遍数据库
     }
-
-    private fun loadTodos() {  // 查库并刷新列表
+/**在页面每次重新回到前台（比如从“新增/编辑”页面返回时），自动重新查询一遍数据库，刷新列表，确保用户看到的是最新的数据*/
+    private fun loadTodos() {
         viewLifecycleOwner.lifecycleScope.launch {//协程启动
-            val todos = repository.listByUser(userId)  // 查这个用户的所有待办（内部已切到 IO 线程）
-            adapter.submitList(todos)  // 把整批数据交给适配器，界面随之刷新
+            val todos = repository.listByUser(userId)  // 获取这个用户的所有待办
+            adapter.submitList(todos)  // 把整批数据交给适配器，API，自动刷新
             emptyView.visibility = if (todos.isEmpty()) View.VISIBLE else View.GONE  // 一条都没有就显示"暂无待办"，否则隐藏
         }
     }
-
-    private fun openEditor(todoId: Long) {  // 打开新增/编辑页
+/**把当前用户的全部待办从数据库重新读出来，显示到列表上*/
+    private fun openEditor(todoId: Long) {
         val intent = Intent(requireContext(), AddEditTodoActivity::class.java)  // 造一个指向编辑页的 Intent
         intent.putExtra(AddEditTodoActivity.EXTRA_TODO_ID, todoId)  // 把待办 id 塞进 Intent，-1 表示新增
         startActivity(intent)  // 启动页面（不等回话，回来后靠 onResume 重查）
     }
-
-    private fun updateDone(todo: Todo, done: Boolean) {  // 勾选 / 取消勾选复选框
+    /**打开编辑页*/
+    private fun updateDone(todo: Todo, done: Boolean) {
         viewLifecycleOwner.lifecycleScope.launch {
             val updated = todo.copy(isDone = done)  // 用 copy 造一个只有 isDone 变了的副本（data class 的用法）
             repository.update(updated)  // 把新状态写回数据库
@@ -81,8 +81,8 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             loadTodos()  // 改完重查一次，让列表顺序和样式跟着变
         }
     }
-
-    private fun confirmDelete(todo: Todo) {  // 长按后的删除确认
+/**处理用户点击“完成/取消完成”待办事项时（数据处理更新储存，处理闹钟，刷新界面）*/
+    private fun confirmDelete(todo: Todo) {
         AlertDialog.Builder(requireContext())  // 用建造者模式一步步拼一个对话框
             .setTitle(R.string.confirm_delete_title)  // 标题
             .setMessage(getString(R.string.confirm_delete_message, todo.title))  // 正文，把待办标题填进占位符
@@ -96,4 +96,5 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             .setNegativeButton(R.string.action_cancel, null)  // 取消按钮，传 null 表示什么都不做
             .show()  // 到这里才真正弹出来（前面都只是配置）
     }
+/**在执行“删除待办事项”这一破坏性操作前，先弹出一个确认对话框，防止用户误触*/
 }

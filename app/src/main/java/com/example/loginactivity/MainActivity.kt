@@ -123,8 +123,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val TAG_TODO = "tag_todo"
-        private const val TAG_FOCUS = "tag_focus"
-        private const val TAG_PROFILE = "tag_profile"
-    }
+    private const val TAG_TODO = "tag_todo"
+    private const val TAG_FOCUS = "tag_focus"
+    private const val TAG_PROFILE = "tag_profile"
+}
 }

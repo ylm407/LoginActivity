@@ -15,7 +15,7 @@ import com.google.android.material.checkbox.MaterialCheckBox  // Material 库：
 
 class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
     private val onClick: (Todo) -> Unit,  // 点击回调，(Todo) -> Unit 是 Kotlin 的函数类型
-    private val onLongClick: (Todo) -> Unit,  // 长按回调
+    private val onLongClick: (Todo) -> Unit,  // 长按回调，在 TodoFragment 里就是把具体动作塞进去
     private val onDoneChanged: (Todo, Boolean) -> Unit  // 勾选变化回调：哪条待办、勾没勾上
 ) : RecyclerView.Adapter<TodoAdapter.TodoViewHolder>() {//继承并指定当前适配器使用哪种类型的 ViewHolder
 

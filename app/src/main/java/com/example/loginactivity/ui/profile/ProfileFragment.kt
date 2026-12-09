@@ -38,21 +38,21 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         view.findViewById<MaterialButton>(R.id.btnSaveProfile).setOnClickListener { saveProfile() }
         view.findViewById<MaterialButton>(R.id.btnLogout).setOnClickListener { confirmLogout() }
-    }
+    }/**点击按钮实现对应功能*/
 
     override fun onResume() {
         super.onResume()
         if (::repository.isInitialized) loadUser()
     }
-
+/**每次用户回到这个页面时，都能自动刷新并显示最新的用户信息*/
     private fun loadUser() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val user = repository.findById(userId) ?: return@launch
+            val user = repository.findById(userId) ?: return@launch//获取数据并“防空处理
             tvUsername.text = getString(R.string.profile_account, user.username)
             etNickname.setText(user.nickname)
             etEmail.setText(user.email)
         }
-    }
+    }/**异步获取当前用户的详细信息，并将其自动填充到“个人资料”页面的各个输入框和文本视图中。*/
 
     private fun saveProfile() {
         val nickname = etNickname.text?.toString()?.trim().orEmpty()
@@ -62,7 +62,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             Toast.makeText(requireContext(), R.string.toast_profile_saved, Toast.LENGTH_SHORT).show()
         }
     }
-
+/**保存昵称和邮箱*/
     private fun confirmLogout() {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.confirm_logout_title)
@@ -71,11 +71,13 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             .setNegativeButton(R.string.action_cancel, null)
             .show()
     }
-
+/**点击退出按钮时的对话框，防止误触*/
     private fun logout() {
-        session.logout()
+        session.logout()//调用了Session里面的方法，只清登录状态，记住的账号密码保留，方便下次登录
         val intent = Intent(requireContext(), LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
+    //标志位，在启动目标 Activity之前，先强行把当前应用所有的页面历史记录（任务栈）全部清空，然后在一个全新的任务栈中启动这个目标页面。
+        startActivity(intent)//启动activity界面
     }
 }
+/**“彻底退出登录”*/

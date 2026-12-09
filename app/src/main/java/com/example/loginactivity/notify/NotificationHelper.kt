@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -16,6 +17,8 @@ import com.example.loginactivity.MainActivity
 import com.example.loginactivity.R
 
 object NotificationHelper {//创建一个单例
+
+    private const val TAG = "NotificationHelper"
 
     const val CHANNEL_REMINDER = "reminder"//定义一个字符串常量，创建通知渠道的id
     const val CHANNEL_FOCUS = "focus"
@@ -47,10 +50,12 @@ object NotificationHelper {//创建一个单例
     fun canNotify(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         //判断是否是Android13以上的版本
-        return ContextCompat.checkSelfPermission(
+        val granted = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED//检查结果是否已经授权
+        if (!granted) Log.w(TAG, "没有 POST_NOTIFICATIONS 权限，通知直接丢弃")
+        return granted
     }
 
   /** 显示代办提醒通知*/
@@ -78,6 +83,7 @@ object NotificationHelper {//创建一个单例
             .build()
 /** 配置通知的各项属性*/
       NotificationManagerCompat.from(context).notify(todoId.toInt(), notification)
+      Log.d(TAG, "已发出待办通知 id=${todoId.toInt()} 标题=$title")
     }
 /**显示专注完成通知*/
     @SuppressLint("MissingPermission")//同上，权限已在 canNotify() 里检查过

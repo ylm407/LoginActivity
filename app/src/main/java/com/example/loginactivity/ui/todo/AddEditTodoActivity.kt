@@ -29,6 +29,13 @@ import java.util.Calendar  // Java 标准库：日历，用来做年月日时分
 /**
  * 新增和编辑共用这一个页面：
  * todoId == -1 表示新增，否则是编辑。
+ *
+ * 【本文件调用的项目类清单】（下面每个调用点也标了出处）
+ * ├─ TodoRepository ......... data/TodoRepository.kt   getById / insert / update
+ * ├─ SessionManager ......... SessionManager.kt        currentUserId
+ * ├─ Todo ................... data/Todo.kt             构造 / copy / 各字段
+ * ├─ TimeUtils .............. TimeUtil.kt              formatDateTime
+ * └─ AlarmScheduler ......... notify/AlarmScheduler.kt schedule / cancel
  */
 class AddEditTodoActivity : AppCompatActivity() {
     private lateinit var tilTitle: TextInputLayout  // 标题输入框的外壳
@@ -41,43 +48,43 @@ class AddEditTodoActivity : AppCompatActivity() {
     private lateinit var btnSave: MaterialButton  // 底部保存按钮
 
     private lateinit var categories: Array<String>  // 分类选项数组，编辑模式要用它反查下标
-
-    private val repository by lazy { TodoRepository(this) }  // 委托属性：第一次用到才创建，之后复用同一个
-    private val session by lazy { SessionManager(this) }  // 同上，用来取当前登录用户
-
-    // 与 R.array.remind_options 一一对应
+/**使用延迟，防判空（未初始化状态）*/
+    private val repository by lazy { TodoRepository(this) }  //
+    private val session by lazy { SessionManager(this) }  //
+    //数据库和会话状态开销较大，这里使用lazy函数在第一次调用时才执行
     private val remindValues = intArrayOf(0, 5, 15, 30, 60)  // 每个下拉位置对应的"提前分钟数"
 
-    private var todoId: Long = -1L  // -1 表示新增，否则是要编辑的那条的 id
-    private var deadlineMillis: Long = System.currentTimeMillis() + 60 * 60 * 1000  // 默认截止时间 = 现在 + 1 小时
-    private var existing: Todo? = null  // 编辑模式下的原始记录，保存时用来保住 isDone
+    private var todoId: Long = -1L  //默认-1表示新增
+    private var deadlineMillis: Long = System.currentTimeMillis() + 60 * 60 * 1000
+    //这条待办“几点到点”的默认值即当前时间加1个小时
+    private var existing: Todo? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)//保存和恢复 Activity（或 Fragment）在销毁前的状态数据
-        setContentView(R.layout.activity_add_edit_todo)
+        super.onCreate(savedInstanceState)//重写父类，保存和恢复页面状态
+        setContentView(R.layout.activity_add_edit_todo)//加载布局到屏幕上
         applyImeInsets()  // 让底部保存按钮不被键盘盖住
-
-        todoId = intent.getLongExtra(EXTRA_TODO_ID, -1L)  // 从 Intent 取 id，取不到就用 -1（当作新增）
-        if (session.currentUserId() == -1L) {  // 会话失效，说明没登录
+     /**页面出生与界面加载*/
+        todoId = intent.getLongExtra(EXTRA_TODO_ID, -1L)  // 从 Intent 取 id，取不到就用 -1（当作新增）；EXTRA_TODO_ID 是本文件末尾 companion object 定义的常量
+        if (session.currentUserId() == -1L) {  // 会话失效，说明没登录；currentUserId() 定义在 SessionManager.kt（项目类）
             Toast.makeText(this, R.string.error_session_expired, Toast.LENGTH_SHORT).show()  // 先提示一句
-            finish()  // 立刻关掉页面
-            return  // 后面的初始化都别做了
-        }
+            finish()
+            return
+        }/**核心数据获取与权限拦截，如果没有登录的话就会返回*/
 
         bindViews()  // 找齐 8 个控件
         setupToolbar()  // 配置标题栏
         setupSpinners()  // 给两个下拉框装适配器
         updateDeadlineText()  // 先把默认时间显示出来
-
-        btnPickDeadline.setOnClickListener { pickDeadline() }  // 点按钮 → 选日期 + 选时间
-        btnSave.setOnClickListener { save() }  // 点保存 → 校验 + 落库 + 排闹钟
-
+/**界面组件的初始化与配置*/
+        btnPickDeadline.setOnClickListener { pickDeadline() }  // 当用户点击“选择截止时间”按钮时，触发 pickDeadline() 方法，弹出日期和时间选择器。
+        btnSave.setOnClickListener { save() }  // 第二行：当用户点击“保存”按钮时，触发 save() 方法，执行数据校验、存入本地数据库（SQLite）以及设置闹钟提醒的逻辑
         if (todoId != -1L) {  // 是编辑模式
-            loadExistingTodo()  // 查库回填表单
+            loadExistingTodo()  // 查库回填之前的数据供用户修改
         }
+        /**把两个按钮接到各自的函数上，然后判断当前是新增还是编辑*/
     }
 
-    private fun bindViews() {  // 把 XML 里的控件接到 Kotlin 变量上
+    private fun bindViews() {
         tilTitle = findViewById(R.id.tilTitle)  // 标题外壳
         etTitle = findViewById(R.id.etTitle)  // 标题输入框
         etDesc = findViewById(R.id.etDesc)  // 描述输入框
@@ -85,7 +92,7 @@ class AddEditTodoActivity : AppCompatActivity() {
         spinnerRemind = findViewById(R.id.spinnerRemind)  // 提醒下拉
         btnPickDeadline = findViewById(R.id.btnPickDeadline)  // 选时间按钮
         tvDeadline = findViewById(R.id.tvDeadline)  // 时间文字
-        btnSave = findViewById(R.id.btnSave)//把 XML 里画的控件，接入 Kotlin 代码里的变量
+        btnSave = findViewById(R.id.btnSave)//底部保存按钮
     }
 
     private fun applyImeInsets() {
@@ -99,91 +106,92 @@ class AddEditTodoActivity : AppCompatActivity() {
      * 全屏边到边后 windowSoftInputMode=adjustResize 不再生效，
      * 需要自己把根布局的底部抬起一个键盘高度，否则保存按钮会被键盘盖住。
      */
-    private fun setupToolbar() {  // 配置顶部标题栏
+    private fun setupToolbar() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)  // 按 id 拿到标题栏
         toolbar.setNavigationOnClickListener { finish() }  // 左上角返回箭头：点一下关页面，改动直接丢弃
         toolbar.setTitle(if (todoId == -1L) R.string.action_new_todo else R.string.action_edit_todo)
-        // if 当表达式用：-1 显示"新建"，否则"编辑"
+        // 如果是新建任务，标题显示“新建待办”；如果是修改任务，标题显示“编辑待办
     }
-
-    private fun setupSpinners() {  // 给两个下拉框准备数据和样式
-        categories = resources.getStringArray(R.array.categories)  // 从 arrays.xml 读分类，存成字段供回填时反查
+/**配置好顶部标题栏——让左上角箭头能关闭页面，让标题文字根据“新建/编辑”自动变化*/
+    private fun setupSpinners() {
+        categories = resources.getStringArray(R.array.categories)  // 从 arrays.xml 读分类，存成字段供回填时反查（R.array.categories 定义在 res/values/arrays.xml）
         spinnerCategory.adapter = ArrayAdapter(  // 给分类下拉装适配器
             this,  // 上下文
             android.R.layout.simple_spinner_item,  // 收起时那一行怎么显示（android. 前缀 = 系统内置布局）
             categories  // 数据源
-        ).apply {  // apply 执行完会把适配器本身返回，可以接着配置
+        ).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)  // 展开后每一行怎么显示
         }
-
+/***配置分类的下拉框*/
         val remindOptions = resources.getStringArray(R.array.remind_options)  // 提醒的 5 个文案选项
         spinnerRemind.adapter = ArrayAdapter(  // 给提醒下拉装适配器
             this,  // 上下文
-            android.R.layout.simple_spinner_item,  // 收起时那一行
+            android.R.layout.simple_spinner_item,  // 收起时默认显示“学习”
             remindOptions  // 数据源
         ).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)  // 展开时每一行
         }
     }
-
-    private fun loadExistingTodo() {  // 编辑模式专用：查库并把数据填回表单
+/**配置提醒时间的下拉框*/
+    private fun loadExistingTodo() {
         lifecycleScope.launch {  // 起协程，页面销毁时自动取消
-            val todo = repository.getById(todoId) ?: return@launch  // 查不到就直接从协程返回（?: 是 Elvis 操作符）
+            val todo = repository.getById(todoId) ?: return@launch  // 查不到就直接从协程返回（?: 是 Elvis 操作符）；getById() 定义在 data/TodoRepository.kt
             existing = todo  // 记下原始记录，保存时用它保住 isDone
 
             etTitle.setText(todo.title)  // 回填标题
             etDesc.setText(todo.description)  // 回填描述
             deadlineMillis = todo.deadline  // 回填截止时间戳
-            updateDeadlineText()  // 让下面那行文字跟着更新
+            updateDeadlineText()  //调用下面的函数，显示文字
 
-            val categoryIndex = categories.indexOf(todo.category)  // Spinner 只能按位置选，所以要先反查下标
-            if (categoryIndex >= 0) spinnerCategory.setSelection(categoryIndex)  // 找到了才选，找不到保持第一项
+            val categoryIndex = categories.indexOf(todo.category)  // 控件方法，反查下标
+            if (categoryIndex >= 0) spinnerCategory.setSelection(categoryIndex)  // 控件方法，安全选中
 
-            val remindIndex = remindValues.indexOf(todo.remindBeforeMinutes)  // 同理：30 分钟反查出下标 3
-            if (remindIndex >= 0) spinnerRemind.setSelection(remindIndex)  // 选到对应那一项
-        }
+            val remindIndex = remindValues.indexOf(todo.remindBeforeMinutes)
+            if (remindIndex >= 0) spinnerRemind.setSelection(remindIndex)
+        }/**在“编辑任务”页面加载时，根据任务的值，自动把界面上的下拉框（Spinner）选中到对应的选项上*/
     }
-
+/**这条待办以前存过什么，就把它一条条抄回界面上，让你一打开就看到原来的内容，可以直接在上面改。*/
     private fun updateDeadlineText() {  // 把时间戳变成人看得懂的文字
-        tvDeadline.text = TimeUtils.formatDateTime(deadlineMillis)  // 格式化成 yyyy-MM-dd HH:mm
+        tvDeadline.text = TimeUtils.formatDateTime(deadlineMillis)  // 格式化成 yyyy-MM-dd HH:mm；TimeUtils 是定义在 TimeUtil.kt 的 object
     }
 
-    private fun pickDeadline() {  // 先选日期，选完再选时间
-        val calendar = Calendar.getInstance().apply { timeInMillis = deadlineMillis }  // 用当前已选值初始化日历
-
-        DatePickerDialog(  // 第一步：弹日期选择框
-            this,  // 上下文
-            { _, year, month, dayOfMonth ->  // 日期选完的回调（第一个参数是对话框本身，用不上）
-                TimePickerDialog(  // 第二步：紧接着弹时间选择框
-                    this,  // 上下文
-                    { _, hourOfDay, minute ->  // 时间选完的回调
-                        calendar.set(year, month, dayOfMonth, hourOfDay, minute, 0)  // 年月日时分一次性设进去
-                        calendar.set(Calendar.MILLISECOND, 0)  // 毫秒清零，避免出现 20:30:00.437 这种值
-                        deadlineMillis = calendar.timeInMillis  // 更新页面字段
-                        updateDeadlineText()  // 刷新界面上的文字
+    private fun pickDeadline() {
+        val calendar = Calendar.getInstance()//向系统申请一个新的日历对象
+        calendar.timeInMillis = deadlineMillis
+        DatePickerDialog(  //开始构造一个日期选择对话框
+            this,
+            { _, year, month, dayOfMonth ->
+                TimePickerDialog(//创建一个时分选择对话框
+                    this,
+                    { _, hourOfDay, minute ->
+                        calendar.set(year, month, dayOfMonth, hourOfDay, minute, 0)
+                        calendar.set(Calendar.MILLISECOND, 0)  // API 毫秒清零
+                        deadlineMillis = calendar.timeInMillis  //把用户刚才写的目标时间换算成十分秒
+                        updateDeadlineText()  //刷新屏幕上那行时间
                     },
-                    calendar.get(Calendar.HOUR_OF_DAY),  // 时间框默认停在当前小时
-                    calendar.get(Calendar.MINUTE),  // 默认停在当前分钟
-                    true  // true = 24 小时制
+                    calendar.get(Calendar.HOUR_OF_DAY),
+                    calendar.get(Calendar.MINUTE),
+                    true
                 ).show()
             },
-            calendar.get(Calendar.YEAR),  // 日期框默认显示当前年
-            calendar.get(Calendar.MONTH),  // 月（Calendar 里 0 代表 1 月）
-            calendar.get(Calendar.DAY_OF_MONTH)  // 日
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+            /**时间框显示截止日期 JDK */
         ).show()
     }
-
-    private fun save() {  // 校验 + 落库 + 排闹钟，三步走
-        val title = etTitle.text?.toString()?.trim().orEmpty()  // 取文字：可空链 + 去首尾空格 + null 兜成空串
+/**页面依次弹出日期选择框和时间选择框；两次都选完后，把结果拼成一个毫秒时间戳，保存到 deadlineMillis，并刷新按钮上的文字。*/
+private fun save() {
+        val title = etTitle.text?.toString()?.trim().orEmpty()  // 取文字 安全转换字符串 去首尾空格 null 兜成空串
         tilTitle.error = null  // 先清掉上一次的错误提示
-        if (title.isEmpty()) {  // 标题必填
-            tilTitle.error = getString(R.string.error_title_empty)  // 在输入框下方显示红字，并给边框描红
-            return  // 不往下走了
-        }
-
-        val todo = Todo(  // 用当前表单的值造一条待办
+        if (title.isEmpty()) {
+            tilTitle.error = getString(R.string.error_title_empty)
+            return
+        }//如果没有标题，在输入框下方显示红字，并给边框描红
+/**校验*/
+        val todo = Todo(  // 用当前表单的值造一条待办；Todo 是定义在 data/Todo.kt 的项目 data class
             id = todoId,  // 新增时是 -1，编辑时是真实 id
-            userId = session.currentUserId(),  // 用户 id 从会话取，不信任外部传进来的值
+            userId = session.currentUserId(),  // 用户 id 从会话取，不信任外部传进来的值；currentUserId() 定义在 SessionManager.kt
             title = title,  // 标题
             description = etDesc.text?.toString()?.trim().orEmpty(),  // 描述，允许为空
             category = spinnerCategory.selectedItem?.toString().orEmpty(),  // 分类取选中项的文字
@@ -191,25 +199,31 @@ class AddEditTodoActivity : AppCompatActivity() {
             remindBeforeMinutes = remindValues[spinnerRemind.selectedItemPosition],  // 用下标换成分钟数
             isDone = existing?.isDone ?: false  // 编辑时保住原来的完成状态，新增时默认未完成
         )
-
-        btnSave.isEnabled = false  // 防连点：协程没跑完就再点会插两条重复数据
-        lifecycleScope.launch {
+/**把界面上分散在各个控件里的值，收集成一个 Todo 对象*/
+        btnSave.isEnabled = false  //数据库异步，防止协程没跑完多次点击
+        lifecycleScope.launch {//启动协程
             if (todoId == -1L) {  // 新增分支
-                val newId = repository.insert(todo)  // 插入数据库，返回自增的 id
-                if (newId > 0) {  // 插入成功才排闹钟
-                    AlarmScheduler.schedule(this@AddEditTodoActivity, todo.copy(id = newId))  // 用真 id 造副本，否则闹钟的 requestCode 会是 -1
-                }
+                val newId = repository.insert(todo)  // 插入数据库返回自增的 id；insert() 定义在 data/TodoRepository.kt
+                if (newId > 0) {
+                    AlarmScheduler.schedule(this@AddEditTodoActivity, todo.copy(id = newId))  // 用真 id 造副本，否则闹钟的 requestCode 会是 -1；AlarmScheduler 在 notify/AlarmScheduler.kt，copy() 由 data/Todo.kt 的 data class 提供
+                // 插入成功才排闹钟
+                } else {
+                    android.util.Log.e("AddEditTodo", "insert 返回 $newId，保存失败")
+                    Toast.makeText(this@AddEditTodoActivity, "保存失败，请重试", Toast.LENGTH_SHORT).show()
+                    btnSave.isEnabled = true//保存”按钮重新启用，让用户可以点击重试。
+                    return@launch
+                }//失败的话提示用户并让按钮重新启动
             } else {  // 编辑分支
-                repository.update(todo)  // 更新这一行
-                AlarmScheduler.cancel(this@AddEditTodoActivity, todo.id)  // 先退掉旧闹钟（时间被改到过去时 schedule 会直接跳过）
-                AlarmScheduler.schedule(this@AddEditTodoActivity, todo)  // 再按新时间排一个
+                repository.update(todo)  // 更新这一行；update() 定义在 data/TodoRepository.kt
+                AlarmScheduler.cancel(this@AddEditTodoActivity, todo.id)  // 先退掉旧闹钟（时间被改到过去时 schedule 会直接跳过）；cancel() 在 notify/AlarmScheduler.kt
+                AlarmScheduler.schedule(this@AddEditTodoActivity, todo)  // 再按新时间排一个；schedule() 在 notify/AlarmScheduler.kt
             }
             Toast.makeText(this@AddEditTodoActivity, R.string.toast_saved, Toast.LENGTH_SHORT).show()  // 提示"已保存"
             finish()  // 关页面回列表，列表会在 onResume 里重查
         }
     }
 
-    companion object {  // 伴生对象，作用约等于 Java 的 static 区
-        const val EXTRA_TODO_ID = "extra_todo_id"  // Intent 传 id 用的 key，调用方和本类引用同一个常量，不会拼错
-    }
+    companion object {
+        const val EXTRA_TODO_ID = "extra_todo_id"
+    }/**在类中声明一个共享的“键名字符串”，供 Intent 存取数据时使用*/
 }

@@ -30,14 +30,12 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // 已经登录过：跳过登录页，直接进主页
         if (session.isLoggedIn()) {
             openMain()
             return
-        }
+        }//// 已经登录过：跳过登录页，直接进主页
 
-        enableEdgeToEdge()
+        enableEdgeToEdge()//让 App 的画面铺满整个手机屏幕
         setContentView(R.layout.activity_login)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
