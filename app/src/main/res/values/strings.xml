@@ -20,6 +20,8 @@
     <!-- 待办列表 -->
     <string name="todo_header">我的待办</string>
     <string name="todo_subtitle">按「未完成 → 截止时间」排序</string>
+    <string name="todo_sort_asc">按截止日期 · 早→晚 ⇅</string>
+    <string name="todo_sort_desc">按截止日期 · 晚→早 ⇅</string>
     <string name="todo_empty">还没有待办\n点右下角 + 新建一条</string>
     <string name="todo_no_desc">无描述</string>
     <string name="todo_deadline">截止 %1$s</string>
@@ -74,6 +76,7 @@
     <string name="action_save_profile">保存资料</string>
     <string name="toast_profile_saved">资料已更新</string>
     <string name="action_logout">退出登录</string>
+    <string name="action_dark_mode">深色模式</string>
     <string name="confirm_logout_title">退出登录</string>
     <string name="confirm_logout_message">退出后需要重新输入账号密码，确定退出吗？</string>
 </resources>

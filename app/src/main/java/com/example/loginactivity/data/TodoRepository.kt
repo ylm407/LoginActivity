@@ -10,8 +10,12 @@ import kotlinx.coroutines.withContext
 class TodoRepository(context: Context) {
 
     // 和 UserRepository 拿的是同一个 DbHelper 单例
-    private val helper = DbHelper.get(context.applicationContext)//向系统索要整个应用程序Application级别的全局上下文，
-    suspend fun listByUser(userId: Long): List<Todo> = withContext(Dispatchers.IO) {
+    private val helper = DbHelper.get(context.applicationContext)//它调用 get() 取得唯一的 DbHelper 实例，再存入 helper 字段；
+    // 此后这个 Repository 的所有数据库操作都通过 helper 完成
+    suspend fun listByUser(
+        userId: Long,
+        orderBy: String = ORDER_BY_DEADLINE_ASC  // 排序规则由调用方决定，默认“未完成在前、到期早的在前”
+    ): List<Todo> = withContext(Dispatchers.IO) {
         helper.readableDatabase.query(//拿着只读权限，按照指定条件去数据库里“搜数据”，最后拿到一个“结果集指针”（Cursor）
             DbHelper.TABLE_TODOS,       // ① 表名     → FROM todos
             null,                       // 要哪些列  → null = 全部（）
@@ -19,7 +23,7 @@ class TodoRepository(context: Context) {
             arrayOf(userId.toString()), // 把值填进 ? → 拆开写是为了防 SQL 注入，，，SQL 语句里的筛选条件往往不止一个
             null,                       // 不用分组
             null,                       // 不用分组后过滤
-            "isDone ASC, deadline ASC"  // 排序→ 未完成在前，再按截止时间早的在前
+            orderBy                     // 排序 → 直接拼进 SQL 的 ORDER BY（只允许传本类常量，绝不能用用户输入）
         ).use { cursor ->
             buildList {//创建一个可变动态列表作为接收者
                 while (cursor.moveToNext()) add(cursor.toTodo())//游标遍历，将每行数据添加到列表中
@@ -84,7 +88,7 @@ class TodoRepository(context: Context) {
         helper.readableDatabase.query(
             DbHelper.TABLE_TODOS,
             null,
-            "isDone = 0 AND deadline > ?",
+            "isDone = 0 AND deadline > ?",//SQL 筛选条件，找到截止时间晚于某一时间点的行
             arrayOf(now.toString()),
             null,
             null,
@@ -94,7 +98,7 @@ class TodoRepository(context: Context) {
                 while (cursor.moveToNext()) add(cursor.toTodo())
             }
         }
-    }/**从 todos 表里找出所有「没完成 + 还没到期」的待办，按截止时间从早到晚排好序*/
+    }/**从 todos 表里找出所有「没完成 + 还没到期」的待办，按截止时间从早到晚排好序，在BootReceiver.kt被调用*/
 //给“重建提醒”生成一份正确的待办清单
     private fun Todo.toValues(): ContentValues = ContentValues().apply {
         put("userId", userId)
@@ -116,4 +120,11 @@ class TodoRepository(context: Context) {
         remindBeforeMinutes = getInt(getColumnIndexOrThrow("remindBeforeMinutes")),
         isDone = getInt(getColumnIndexOrThrow("isDone")) == 1
     )//把数据库查询结果中的一行数据（Cursor），把 Kotlin 对象变成数据库能接受的数据格式。
+
+    companion object {
+        /** 未完成在前，再按截止时间升序（早到期的在前）—— 默认排序 */
+        const val ORDER_BY_DEADLINE_ASC = "isDone ASC, deadline ASC"
+        /** 未完成在前，再按截止时间降序（晚到期的在前） */
+        const val ORDER_BY_DEADLINE_DESC = "isDone ASC, deadline DESC"
+    }
 }

@@ -26,7 +26,7 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
         items.addAll(list)  // 再把新数据整体装进来
         notifyDataSetChanged()//RecyclerView.Adapter 提供的方法，刷新界面
     }
-
+/**数据更新*/
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TodoViewHolder {
         val view = LayoutInflater.from(parent.context)  // 拿到布局加载器（用列表所在的上下文）
             .inflate(R.layout.item_todo, parent, false)  // 把 item_todo.xml 解析成 View；false 表示先别挂到 parent 上
@@ -37,7 +37,8 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
     override fun getItemCount(): Int = items.size//告诉 RecyclerView 总共有多少个列表项需要展示
 
     override fun onBindViewHolder(holder: TodoViewHolder, position: Int) {
-        holder.bind(items[position])//让 holder 执行 bind 操作，并把列表中当前位置的数据传给它，让它把这条数据展示在对应的 UI 控件上
+        holder.bind(items[position])
+    //让 holder 执行 bind 操作，并把列表中当前位置的数据传给它，让它把这条数据展示在对应的 UI 控件上
     }
 
     inner class TodoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {  // inner 表示内部类持有外部 Adapter 引用，所以能直接调 onClick
@@ -52,10 +53,10 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
         fun bind(todo: Todo) {
             val context = itemView.context//获取当前视图所在的上下文
 
-            tvTitle.text = todo.title//把数据源里的标题文字，赋值给界面上的 TextView，让它显示出来（.text 是一个语法糖代表的是 TextView 内部用来存储和显示文本内容的属性。）
+            tvTitle.text = todo.title
             tvDesc.text = todo.description.ifBlank { context.getString(R.string.todo_no_desc) }
             tvCategory.text = todo.category
-
+/**把数据源里的标题文字，赋值给界面上的 TextView，让它显示出来（.text 是一个语法糖代表的是 TextView 内部用来存储和显示文本内容的属性。）*/
             val overdue = !todo.isDone && todo.deadline < System.currentTimeMillis()  // 逾期 = 没完成 且 截止时间已经过去
             val timeText = TimeUtils.formatShort(todo.deadline)  // 把时间戳格式化成 "MM-dd HH:mm"
             tvDeadline.text = if (overdue) {

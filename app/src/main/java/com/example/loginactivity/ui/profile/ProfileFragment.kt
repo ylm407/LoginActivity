@@ -11,8 +11,10 @@ import androidx.lifecycle.lifecycleScope
 import com.example.loginactivity.LoginActivity
 import com.example.loginactivity.R
 import com.example.loginactivity.SessionManager
+import com.example.loginactivity.ThemeManager
 import com.example.loginactivity.data.UserRepository
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 
@@ -21,8 +23,10 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private lateinit var tvUsername: TextView
     private lateinit var etNickname: TextInputEditText
     private lateinit var etEmail: TextInputEditText
+    private lateinit var switchDark: MaterialSwitch
     private lateinit var repository: UserRepository
     private lateinit var session: SessionManager
+    private lateinit var themeManager: ThemeManager
     private var userId: Long = -1L
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -30,15 +34,28 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         repository = UserRepository(requireContext())
         session = SessionManager(requireContext())
+        themeManager = ThemeManager(requireContext())
         userId = session.currentUserId()
 
         tvUsername = view.findViewById(R.id.tvUsername)
         etNickname = view.findViewById(R.id.etNickname)
         etEmail = view.findViewById(R.id.etEmail)
+        switchDark = view.findViewById(R.id.switchDark)
 
         view.findViewById<MaterialButton>(R.id.btnSaveProfile).setOnClickListener { saveProfile() }
         view.findViewById<MaterialButton>(R.id.btnLogout).setOnClickListener { confirmLogout() }
+        setupThemeSwitch()
     }/**点击按钮实现对应功能*/
+
+    /** 深色模式开关：先把状态显示成当前实际的深浅色，用户拨动后再保存并重建界面 */
+    private fun setupThemeSwitch() {
+        switchDark.isChecked = themeManager.isDark()   // 先设状态，再挂监听，否则会误触发一次
+        switchDark.setOnCheckedChangeListener { _, checked ->
+            if (checked != themeManager.isDark()) {
+                themeManager.setDark(checked)   // 存 + 应用；界面会被系统重建，回来时 isChecked 重新读
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()

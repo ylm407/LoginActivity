@@ -25,18 +25,6 @@ import com.google.android.material.textfield.TextInputEditText  // Material 库�
 import com.google.android.material.textfield.TextInputLayout  // Material 库：输入框外壳，负责 hint 和红字报错
 import kotlinx.coroutines.launch  // Kotlin 协程库：启动协程
 import java.util.Calendar  // Java 标准库：日历，用来做年月日时分的拼装
-
-/**
- * 新增和编辑共用这一个页面：
- * todoId == -1 表示新增，否则是编辑。
- *
- * 【本文件调用的项目类清单】（下面每个调用点也标了出处）
- * ├─ TodoRepository ......... data/TodoRepository.kt   getById / insert / update
- * ├─ SessionManager ......... SessionManager.kt        currentUserId
- * ├─ Todo ................... data/Todo.kt             构造 / copy / 各字段
- * ├─ TimeUtils .............. TimeUtil.kt              formatDateTime
- * └─ AlarmScheduler ......... notify/AlarmScheduler.kt schedule / cancel
- */
 class AddEditTodoActivity : AppCompatActivity() {
     private lateinit var tilTitle: TextInputLayout  // 标题输入框的外壳
     private lateinit var etTitle: TextInputEditText  // 标题输入框本体
@@ -57,7 +45,7 @@ class AddEditTodoActivity : AppCompatActivity() {
     private var todoId: Long = -1L  //默认-1表示新增
     private var deadlineMillis: Long = System.currentTimeMillis() + 60 * 60 * 1000
     //这条待办“几点到点”的默认值即当前时间加1个小时
-    private var existing: Todo? = null
+    private var existing: Todo? = null//暂存从数据库把原记录查回来的那条待办；只有编辑模式会用它
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)//重写父类，保存和恢复页面状态
@@ -189,10 +177,10 @@ private fun save() {
             return
         }//如果没有标题，在输入框下方显示红字，并给边框描红
 /**校验*/
-        val todo = Todo(  // 用当前表单的值造一条待办；Todo 是定义在 data/Todo.kt 的项目 data class
+        val todo = Todo(  // 定义一个TODO类型的变量
             id = todoId,  // 新增时是 -1，编辑时是真实 id
             userId = session.currentUserId(),  // 用户 id 从会话取，不信任外部传进来的值；currentUserId() 定义在 SessionManager.kt
-            title = title,  // 标题
+            title = title,  // 上面获取的用户输入框里面的标题
             description = etDesc.text?.toString()?.trim().orEmpty(),  // 描述，允许为空
             category = spinnerCategory.selectedItem?.toString().orEmpty(),  // 分类取选中项的文字
             deadline = deadlineMillis,  // 截止时间戳

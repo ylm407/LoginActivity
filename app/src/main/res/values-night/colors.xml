@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色模式覆盖：系统开启深色时，同名颜色优先取本文件里的值 -->
+<resources>
+    <!-- 次要文字：浅色下是 #6B6B6B，深色背景上太闷，提到浅灰 -->
+    <color name="text_secondary">#B0B0B0</color>
+    <!-- 危险色：浅色下是 #C62828，深色背景上对比不足，换成浅红 -->
+    <color name="danger">#FF8A80</color>
+</resources>

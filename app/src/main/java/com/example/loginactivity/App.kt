@@ -7,6 +7,8 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 先应用用户选择的深浅色，必须早于任何 Activity 创建，否则会白闪一下
+        ThemeManager.applySaved(this)
         // 通知渠道只需建一次，放在 App 启动时最稳
         NotificationHelper.createChannels(this)
     }
