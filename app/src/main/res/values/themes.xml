@@ -1,8 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.LoginActivity" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- 窗口底色：浅色 #FFFFFF / 深色 #121212，值定义在 colors.xml 与 values-night/colors.xml -->
+        <item name="android:windowBackground">@color/window_bg</item>
     </style>
 
     <style name="Theme.LoginActivity" parent="Base.Theme.LoginActivity" />

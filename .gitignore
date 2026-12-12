@@ -8,3 +8,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 本地调试产物（截图、数据库副本），只在仓库根目录生效，不影响 res/drawable 里的图片
+/*.png
+/*.db
