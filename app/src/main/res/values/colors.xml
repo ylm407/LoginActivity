@@ -9,4 +9,23 @@
     <!-- 待办列表用 -->
     <color name="text_secondary">#6B6B6B</color>
     <color name="danger">#C62828</color>
+
+    <!-- 首页：主卡片上的文字（渐变底上永远是白字） -->
+    <color name="hero_text">#FFFFFFFF</color>
+    <color name="hero_text_soft">#E6FFFFFF</color>
+
+    <!-- 首页：宫格卡片底色（浅色），深色下的值在 values-night/colors.xml -->
+    <color name="card_bg">#FFF3F4F8</color>
+
+    <!-- 首页：四个宫格入口的主色，深色下的值在 values-night/colors.xml -->
+    <color name="accent_todo">#FF3D6DFF</color>
+    <color name="accent_focus">#FFFF7A45</color>
+    <color name="accent_profile">#FF8B5CF6</color>
+    <color name="accent_theme">#FF10B981</color>
+
+    <!-- 宫格入口：图标圆底的浅色版（同一主色加 12% 不透明度） -->
+    <color name="pill_todo_bg">#1F3D6DFF</color>
+    <color name="pill_focus_bg">#1FFF7A45</color>
+    <color name="pill_profile_bg">#1F8B5CF6</color>
+    <color name="pill_theme_bg">#1F10B981</color>
 </resources>

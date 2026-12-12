@@ -1,12 +1,14 @@
 package com.example.loginactivity
 import android.content.Intent
 import android.os.Bundle
+import android.view.MotionEvent
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.loginactivity.data.UserRepository
 import com.google.android.material.button.MaterialButton
@@ -44,11 +46,40 @@ class LoginActivity : AppCompatActivity() {
         }
 
         bindViews()
+        clearErrorsOnEdit()
 
         btnLogin.setOnClickListener { login() }
         tvGoRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
+    }
+
+    /** 用户一改输入框，就把上一次的错误红字清掉，别让它一直挂着 */
+    private fun clearErrorsOnEdit() {
+        etUsername.doAfterTextChanged { tilUsername.error = null }
+        etPassword.doAfterTextChanged { tilPassword.error = null }
+    }
+
+    /** 从注册页等地方回到登录页时，也把残留的红字清掉 */
+    override fun onResume() {
+        super.onResume()
+        if (::tilUsername.isInitialized) {
+            tilUsername.error = null
+            tilPassword.error = null
+        }
+    }
+
+    /**
+     * 手指按到屏幕任何地方（别的输入框、按钮、空白处）就先清掉红字。
+     * 放在 ACTION_DOWN 里清，用户接下来要点的控件不会被红字挤动
+     * （两个输入框都设了 errorEnabled，红字那行高度一直占着，所以清掉也不会跳）。
+     */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && ::tilUsername.isInitialized) {
+            tilUsername.error = null
+            tilPassword.error = null
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
 
@@ -59,6 +90,8 @@ class LoginActivity : AppCompatActivity() {
         etPassword = findViewById(R.id.etPassword)
         btnLogin = findViewById(R.id.btnLogin)
         tvGoRegister = findViewById(R.id.tvGoRegister)
+        // 眼睛图标：隐藏时闭眼、明文时睁眼
+        tilPassword.setupPasswordToggle(etPassword)
     }
 
     private fun login() {

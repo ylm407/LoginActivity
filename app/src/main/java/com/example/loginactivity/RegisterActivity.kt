@@ -43,6 +43,9 @@ class RegisterActivity : AppCompatActivity() {
         etConfirm = findViewById(R.id.etRegConfirm)
         btnRegister = findViewById(R.id.btnRegister)
         tvGoLogin = findViewById(R.id.tvGoLogin)
+        // 两个密码框的眼睛图标：隐藏时闭眼、明文时睁眼
+        tilPassword.setupPasswordToggle(etPassword)
+        tilConfirm.setupPasswordToggle(etConfirm)
     }
 
     /**

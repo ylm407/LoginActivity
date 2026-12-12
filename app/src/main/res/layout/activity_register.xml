@@ -60,7 +60,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="密码"
-                app:endIconMode="password_toggle">
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_eye_off">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRegPassword"
@@ -77,7 +78,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="确认密码"
-                app:endIconMode="password_toggle">
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_eye_off">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRegConfirm"

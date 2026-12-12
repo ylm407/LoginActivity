@@ -47,7 +47,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="44dp"
-            android:hint="请输入用户名">
+            android:hint="请输入用户名"
+            app:errorEnabled="true">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etUsername"
                 android:layout_width="match_parent"
@@ -63,7 +64,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:hint="请输入密码"
-            app:endIconMode="password_toggle">
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_eye_off"
+            app:errorEnabled="true">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPassword"

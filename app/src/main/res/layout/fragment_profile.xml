@@ -80,11 +80,14 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- saveEnabled=false：切深浅色时界面会重建，别让系统把「旧的开/关状态」恢复到开关上，
+                 否则监听器会拿旧状态把刚切好的主题又写回去 -->
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchDark"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:saveEnabled="false"
                 android:text="@string/action_dark_mode"
                 android:textSize="16sp" />
 

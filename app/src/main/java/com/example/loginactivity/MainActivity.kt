@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.loginactivity.ui.focus.FocusFragment
+import com.example.loginactivity.ui.home.HomeFragment
 import com.example.loginactivity.ui.profile.ProfileFragment
 import com.example.loginactivity.ui.todo.TodoFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var todoFragment: TodoFragment
     private lateinit var focusFragment: FocusFragment
     private lateinit var profileFragment: ProfileFragment
+    private lateinit var homeFragment: HomeFragment
     private var activeFragment: Fragment? = null
 
     private val notificationPermissionLauncher =
@@ -67,38 +69,58 @@ class MainActivity : AppCompatActivity() {
             todoFragment = TodoFragment()
             focusFragment = FocusFragment()
             profileFragment = ProfileFragment()
+            homeFragment = HomeFragment()
 
-            // 三个 Fragment 只加一次，之后用 show/hide 切换，专注计时不会因为切页被清掉
+            // 四个 Fragment 只加一次，之后用 show/hide 切换，专注计时不会因为切页被清掉
             supportFragmentManager.beginTransaction()
                 .add(R.id.fragmentContainer, profileFragment, TAG_PROFILE).hide(profileFragment)
                 .add(R.id.fragmentContainer, focusFragment, TAG_FOCUS).hide(focusFragment)
-                .add(R.id.fragmentContainer, todoFragment, TAG_TODO)
+                .add(R.id.fragmentContainer, todoFragment, TAG_TODO).hide(todoFragment)
+                .add(R.id.fragmentContainer, homeFragment, TAG_HOME)
                 .commit()
 
-            activeFragment = todoFragment
+            activeFragment = homeFragment
         } else {
-            // 屏幕旋转 / 进程被回收后重建，把原来的实例找回来
+            // 屏幕旋转 / 进程被回收 / 切深浅色后重建，把原来的实例找回来
             todoFragment = supportFragmentManager.findFragmentByTag(TAG_TODO) as TodoFragment
             focusFragment = supportFragmentManager.findFragmentByTag(TAG_FOCUS) as FocusFragment
             profileFragment = supportFragmentManager.findFragmentByTag(TAG_PROFILE) as ProfileFragment
-            activeFragment = todoFragment
+            homeFragment = supportFragmentManager.findFragmentByTag(TAG_HOME) as HomeFragment
 
-            supportFragmentManager.beginTransaction()
-                .hide(focusFragment)
-                .hide(profileFragment)
-                .show(todoFragment)
-                .commit()
-            bottomNav.selectedItemId = R.id.nav_todo
+            // 上次停在哪个页签就回到哪个，别一律跳回首页
+            val tabId = savedInstanceState.getInt(KEY_TAB, R.id.nav_home)
+            activeFragment = when (tabId) {
+                R.id.nav_todo -> todoFragment
+                R.id.nav_focus -> focusFragment
+                R.id.nav_profile -> profileFragment
+                else -> homeFragment
+            }
+
+            // 只露出当前页签，其余保持隐藏
+            val transaction = supportFragmentManager.beginTransaction()
+            for (fragment in listOf(todoFragment, focusFragment, profileFragment, homeFragment)) {
+                if (fragment === activeFragment) transaction.show(fragment)
+                else transaction.hide(fragment)
+            }
+            transaction.commit()
+            bottomNav.selectedItemId = tabId
         }
 
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
+                R.id.nav_home -> showFragment(homeFragment)
                 R.id.nav_todo -> showFragment(todoFragment)
                 R.id.nav_focus -> showFragment(focusFragment)
                 R.id.nav_profile -> showFragment(profileFragment)
             }
             true
         }
+    }
+
+    /** 记住当前停在哪个页签，重建后（比如切深浅色）才能回到同一页 */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_TAB, findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId)
     }
 
     private fun showFragment(target: Fragment) {
@@ -123,8 +145,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+    private const val TAG_HOME = "tag_home"
     private const val TAG_TODO = "tag_todo"
     private const val TAG_FOCUS = "tag_focus"
     private const val TAG_PROFILE = "tag_profile"
+    private const val KEY_TAB = "active_tab"
 }
 }
