@@ -33,7 +33,7 @@ class LoginActivity : AppCompatActivity() {
         if (session.isLoggedIn()) {
             openMain()
             return
-        }//// 已经登录过：跳过登录页，直接进主页
+        }//已经登录过：跳过登录页，直接进主页
 
         enableEdgeToEdge()//让 App 的画面铺满整个手机屏幕
         setContentView(R.layout.activity_login)
@@ -54,7 +54,7 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    // 从注册页返回时，把刚注册的账号自动填进输入框
+
     override fun onResume() {
         super.onResume()
         fillRememberedAccount()
@@ -76,7 +76,7 @@ class LoginActivity : AppCompatActivity() {
         etPassword.setText(session.rememberedPassword())
         cbRemember.isChecked = true
     }
-
+ // 从注册页返回时，把刚注册的账号自动填进输入框
     private fun login() {
         val username = etUsername.text?.toString()?.trim().orEmpty()
         val password = etPassword.text?.toString().orEmpty()

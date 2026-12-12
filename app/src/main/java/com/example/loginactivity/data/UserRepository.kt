@@ -14,12 +14,10 @@ class UserRepository(context: Context) {
     {
         val values = ContentValues().apply {
             put("username", username)
-            put("password", password)//调用 ContentValues.put(列名, 值) 方法,存入DbHELPER表中
+            put("password", password)
         }
-        // insert 返回新行的 id，失败时返回 -1
         helper.writableDatabase.insert(DbHelper.TABLE_USERS, null, values) != -1L
-    }
-    //在后台线程里，把用户名和密码装进 ContentValues，插入数据库，返回是否注册成功。
+    }//调用 ContentValues.put(列名, 值) 方法,将值存入DbHELPER表， insert 返回新行的 id，失败时返回 -1
     suspend fun login(username: String, password: String): User? = withContext(Dispatchers.IO) {
         helper.readableDatabase.query(
             DbHelper.TABLE_USERS,
@@ -34,7 +32,7 @@ class UserRepository(context: Context) {
         }
     }
     /**
-     * 按 id 查用户。登录态恢复后需要它来拿昵称、邮箱等信息。
+     * 按 id 查用户。后台线程查数据库校验账号密码，成功返回 User，失败返回 null，他的返回user类型值
      */
     suspend fun findById(id: Long): User? = withContext(Dispatchers.IO) {
         helper.readableDatabase.query(
@@ -48,9 +46,7 @@ class UserRepository(context: Context) {
         ).use { cursor ->
             if (cursor.moveToFirst()) cursor.toUser() else null
         }
-    }/**
-     * 更新昵称和邮箱。返回受影响的行数，0 表示没找到这个 id。
-     */
+    }
     suspend fun updateProfile(id: Long, nickname: String, email: String): Int =
         withContext(Dispatchers.IO) {
             val values = ContentValues().apply {
@@ -65,8 +61,7 @@ class UserRepository(context: Context) {
             )
         }
     /**
-     * 把游标当前指向的这一行，装成一个 User 对象。
-     * 这是 Cursor 和 User 之间唯一的转换点。
+     * 更新昵称和邮箱。返回受影响的行数，0表示没找到这个 id。这里的update方法可以直接把更新后的数据写道数据库
      */
     private fun Cursor.toUser(): User = User(
         id = getLong(getColumnIndexOrThrow("id")),
@@ -76,3 +71,4 @@ class UserRepository(context: Context) {
         email = getString(getColumnIndexOrThrow("email"))
     )
 }
+/**把kotlin对象转换成数据库形式的对象*/

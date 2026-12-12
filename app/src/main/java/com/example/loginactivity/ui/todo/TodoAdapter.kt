@@ -23,7 +23,7 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
 
     fun submitList(list: List<Todo>) {//接收一个只读的 Todo 列表
         items.clear()  // 先清空内部旧数据
-        items.addAll(list)  // 再把新数据整体装进来
+        items.addAll(list)  // 把传进来的那批待办，全部装进 Adapter 自己的 items 列表里
         notifyDataSetChanged()//RecyclerView.Adapter 提供的方法，刷新界面
     }
 /**数据更新*/
@@ -68,11 +68,12 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
                 ContextCompat.getColor(context, if (overdue) R.color.danger else R.color.text_secondary)
             )//根据是否逾期，设置不同的文字颜色。逾期显示红色（R.color.danger），正常显示灰色（R.color.text_secondary
 
-            tvTitle.paintFlags = if (todo.isDone) {  // paintFlags 里存着一堆绘制标志，要读出来改完再写回
+            tvTitle.paintFlags = if (todo.isDone) {
                 tvTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             } else {
                 tvTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-            }//动态设置文本删除线（根据任务是否完成）
+            }
+            //获取todo表里面的isdone属性，动态设置文本删除线（根据任务是否完成）
 
             // 复用时先摘掉监听再改状态，避免触发上一次的 onDoneChanged
             cbDone.setOnCheckedChangeListener(null)  // 第一步：先摘掉监听

@@ -40,7 +40,7 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             onLongClick = { todo -> confirmDelete(todo) },  // 长按卡片：弹删除确认框
             onDoneChanged = { todo, done -> updateDone(todo, done) }  // 勾选复选框：改完成状态
         )
-/**把执行逻辑传给刚才画好的卡片*/
+/**把执行逻辑传给刚才画好的卡片，在点击卡片时能执行fragment的逻辑代码*/
         val recycler = view.findViewById<RecyclerView>(R.id.recyclerTodo)  // 找到列表控件
         recycler.layoutManager = LinearLayoutManager(requireContext())  //线性排列
         recycler.adapter = adapter  //给列表设置适配器

@@ -46,6 +46,15 @@ class RegisterActivity : AppCompatActivity() {
         tvGoLogin = findViewById(R.id.tvGoLogin)
     }
 
+    /**
+     * 密码规则：必须同时包含字母和数字，且长度不超过 6 位。
+     * 任何一条不满足就返回 false。
+     */
+    private fun isValidPassword(p: String): Boolean =
+        p.length <= 6 &&             // 不超过 6 位
+            p.any { it.isLetter() } &&   // 至少一个字母
+            p.any { it.isDigit() }       // 至少一个数字
+
     private fun register() {
         val username = etUsername.text?.toString()?.trim().orEmpty()
         val password = etPassword.text?.toString().orEmpty()
@@ -54,6 +63,7 @@ class RegisterActivity : AppCompatActivity() {
         tilUsername.error = null
         tilPassword.error = null
         tilConfirm.error = null
+        /**清除界面上的错误提示信息*/
 
         if (username.isEmpty()) {
             tilUsername.error = getString(R.string.error_username_empty)
@@ -62,13 +72,14 @@ class RegisterActivity : AppCompatActivity() {
         if (username.length < 3) {
             tilUsername.error = getString(R.string.error_username_short)
             return
-        }
+        }//
         if (password.isEmpty()) {
             tilPassword.error = getString(R.string.error_password_empty)
             return
         }
-        if (password.length < 6) {
-            tilPassword.error = getString(R.string.error_password_short)
+        // 密码规则：必须同时包含字母和数字，且不超过 6 位
+        if (!isValidPassword(password)) {
+            tilPassword.error = getString(R.string.error_password_rule)
             return
         }
         if (confirm.isEmpty()) {
