@@ -11,5 +11,7 @@ class App : Application() {
         ThemeManager.applySaved(this)
         // 通知渠道只需建一次，放在 App 启动时最稳
         NotificationHelper.createChannels(this)
+        // 登录页不再回填账号密码，这里把旧版本残留的明文账号密码一次性清掉
+        SessionManager(this).clearRemembered()
     }
 }

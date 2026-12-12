@@ -15,32 +15,24 @@ class SessionManager(context: Context) {
 
     fun currentUserId(): Long = prefs.getLong(KEY_USER_ID, -1L)//从 session.xml 文件中读取userid
 
+    /**
+     * 退出登录：清掉登录态，并把旧版本可能残留的账号密码一起擦掉。
+     * 登录页不再自动回填任何信息，避免把上一个用户的信息展示给下一个人。
+     */
     fun logout() {
-        prefs.edit().remove(KEY_USER_ID).apply()//只清登录状态，记住的账号密码保留，方便下次登录
+        prefs.edit().remove(KEY_USER_ID).apply()//把 session.xml 里 user_id 那一条删掉，登录态失效
+        clearRemembered()                        //顺手清掉历史残留的账号密码
     }
-//把 session.xml 里 user_id 那一条删掉，登录态失效
-    fun saveRemembered(username: String, password: String) {
-        prefs.edit()//是session变为可以编辑的状态
-            .putBoolean(KEY_REMEMBER, true)//勾选保存密码
-            .putString(KEY_USERNAME, username)
-            .putString(KEY_PASSWORD, password)
-            .apply()
-    }
-//把用户的信息保存在 SharedPreferences文件中
-    fun clearRemembered() {
+
+    /**清除本地保存的用户凭证，使应用恢复到未登录状态。*/
+   fun clearRemembered() {
         prefs.edit()
-            .putBoolean(KEY_REMEMBER, false)//不保存密码
+            .remove(KEY_REMEMBER)
             .remove(KEY_USERNAME)
             .remove(KEY_PASSWORD)
             .apply()
     }
-    //用于取消保存密码
-    fun isRemembered(): Boolean = prefs.getBoolean(KEY_REMEMBER, false)
-//判断是否记住密码
-    fun rememberedUsername(): String = prefs.getString(KEY_USERNAME, "").orEmpty()
-//记住的用户名
-    fun rememberedPassword(): String = prefs.getString(KEY_PASSWORD, "").orEmpty()
-//记住的密码
+
     companion object {
         private const val PREFS_NAME = "session"
         private const val KEY_USER_ID = "user_id"

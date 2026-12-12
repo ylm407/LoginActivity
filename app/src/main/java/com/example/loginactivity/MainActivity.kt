@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
             .commit()
         activeFragment = target
     }
-
+    /**在 Activity 中实现多个 Fragment 之间的平滑切换，同时保留它们的状态*/
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(

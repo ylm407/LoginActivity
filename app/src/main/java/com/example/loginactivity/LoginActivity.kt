@@ -10,7 +10,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.loginactivity.data.UserRepository
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
@@ -21,7 +20,6 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var tilPassword: TextInputLayout
     private lateinit var etUsername: TextInputEditText
     private lateinit var etPassword: TextInputEditText
-    private lateinit var cbRemember: MaterialCheckBox
     private lateinit var btnLogin: MaterialButton
     private lateinit var tvGoRegister: TextView
 
@@ -46,7 +44,6 @@ class LoginActivity : AppCompatActivity() {
         }
 
         bindViews()
-        fillRememberedAccount()
 
         btnLogin.setOnClickListener { login() }
         tvGoRegister.setOnClickListener {
@@ -55,28 +52,15 @@ class LoginActivity : AppCompatActivity() {
     }
 
 
-    override fun onResume() {
-        super.onResume()
-        fillRememberedAccount()
-    }
-
     private fun bindViews() {
         tilUsername = findViewById(R.id.tilUsername)
         tilPassword = findViewById(R.id.tilPassword)
         etUsername = findViewById(R.id.etUsername)
         etPassword = findViewById(R.id.etPassword)
-        cbRemember = findViewById(R.id.cbRemember)
         btnLogin = findViewById(R.id.btnLogin)
         tvGoRegister = findViewById(R.id.tvGoRegister)
     }
 
-    private fun fillRememberedAccount() {
-        if (!session.isRemembered()) return
-        etUsername.setText(session.rememberedUsername())
-        etPassword.setText(session.rememberedPassword())
-        cbRemember.isChecked = true
-    }
- // 从注册页返回时，把刚注册的账号自动填进输入框
     private fun login() {
         val username = etUsername.text?.toString()?.trim().orEmpty()
         val password = etPassword.text?.toString().orEmpty()
@@ -92,12 +76,10 @@ class LoginActivity : AppCompatActivity() {
             tilPassword.error = getString(R.string.error_password_empty)
             return
         }
-
+        /**密码与账户同时不能为空*/
         btnLogin.isEnabled = false
         lifecycleScope.launch {
-
-            // 真正查库：账号密码同时匹配才拿到 User，否则 null
-            val user = repo.login(username, password)
+            val user = repo.login(username, password)//命中了返回 User 对象（含 5 个字段），没命中返回 null
             btnLogin.isEnabled = true
 
             if (user == null) {
@@ -105,12 +87,7 @@ class LoginActivity : AppCompatActivity() {
                 return@launch
             }
 
-            session.saveLogin(user.id)
-            if (cbRemember.isChecked) {
-                session.saveRemembered(username, password)
-            } else {
-                session.clearRemembered()
-            }
+            session.saveLogin(user.id)//把用户 id 写进 session.xml，之后功能靠它判断"谁登录了"、只查这个id的待办和资料。
 
             Toast.makeText(
                 this@LoginActivity,

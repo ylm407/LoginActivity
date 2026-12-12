@@ -22,7 +22,6 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var btnRegister: MaterialButton
     private lateinit var tvGoLogin: TextView
 
-    private val session by lazy { SessionManager(this) }
     private val repo by lazy { UserRepository(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,7 +58,7 @@ class RegisterActivity : AppCompatActivity() {
         val username = etUsername.text?.toString()?.trim().orEmpty()
         val password = etPassword.text?.toString().orEmpty()
         val confirm = etConfirm.text?.toString().orEmpty()
-
+        /**把控件上的信息赋值给变量*/
         tilUsername.error = null
         tilPassword.error = null
         tilConfirm.error = null
@@ -77,7 +76,6 @@ class RegisterActivity : AppCompatActivity() {
             tilPassword.error = getString(R.string.error_password_empty)
             return
         }
-        // 密码规则：必须同时包含字母和数字，且不超过 6 位
         if (!isValidPassword(password)) {
             tilPassword.error = getString(R.string.error_password_rule)
             return
@@ -90,10 +88,9 @@ class RegisterActivity : AppCompatActivity() {
             tilConfirm.error = getString(R.string.error_password_mismatch)
             return
         }
-
+        /**注册账号时的结构要求，均不能为空，用户名不小于3，密码不少于6且有字有数字，两次输入密码必须一致*/
         btnRegister.isEnabled = false
         lifecycleScope.launch {
-            // 真正写库：成功 true，用户名撞了 UNIQUE 约束返回 false
             val ok = repo.register(username, password)
             btnRegister.isEnabled = true
 
@@ -101,9 +98,8 @@ class RegisterActivity : AppCompatActivity() {
                 tilUsername.error = getString(R.string.error_username_exists)
                 return@launch
             }
-
-            session.saveRemembered(username, password)
-
+/***/
+            // 注册成功后不再保存账号密码，回到登录页由用户自己输入
             Toast.makeText(this@RegisterActivity, getString(R.string.toast_register_success), Toast.LENGTH_SHORT).show()
             setResult(RESULT_OK)
             finish()
