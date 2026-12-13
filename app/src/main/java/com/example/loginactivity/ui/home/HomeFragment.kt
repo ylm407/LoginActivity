@@ -29,7 +29,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private lateinit var tvHeroSub: TextView
     private lateinit var tvThemeSub: TextView
     private var userId: Long = -1L
-    private var ready = false   // 视图建好之前，onHiddenChanged 可能先来，用这个挡住
+    private var ready = false   //防止界面尚未建好时就去刷新数据、导致崩溃
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -43,15 +43,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<TextView>(R.id.tvGreeting).text = getString(greetingRes())
         view.findViewById<TextView>(R.id.tvDate).text =
             SimpleDateFormat(getString(R.string.home_date_format), Locale.CHINA).format(Date())
-
+        //获取当前系统时间，并按照 strings.xml 中定义的格式，将其转换为中文格式的日期字符串。
         tvHeroSub = view.findViewById(R.id.tvHeroSub)
         tvThemeSub = view.findViewById(R.id.tvThemeSub)
 
-        // 四个入口 + 主卡片：都是切底部导航，切页由 MainActivity 统一处理
         view.findViewById<View>(R.id.cardHero).setOnClickListener { openTab(R.id.nav_todo) }
-        view.findViewById<MaterialCardView>(R.id.cardTodo).setOnClickListener { openTab(R.id.nav_todo) }
-        view.findViewById<MaterialCardView>(R.id.cardFocus).setOnClickListener { openTab(R.id.nav_focus) }
-        view.findViewById<MaterialCardView>(R.id.cardProfile).setOnClickListener { openTab(R.id.nav_profile) }
+        view.findViewById<MaterialCardView>(R.id.cardTodo)
+            .setOnClickListener { openTab(R.id.nav_todo) }
+        view.findViewById<MaterialCardView>(R.id.cardFocus)
+            .setOnClickListener { openTab(R.id.nav_focus) }
+        view.findViewById<MaterialCardView>(R.id.cardProfile)
+            .setOnClickListener { openTab(R.id.nav_profile) }
         view.findViewById<MaterialCardView>(R.id.cardTheme).setOnClickListener {
             themeManager.setDark(!themeManager.isDark())   // 存 + 应用，界面会被系统重建
         }
@@ -64,13 +66,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onResume()
         if (ready) loadSummary()
     }
+/**，这里的ready变量，防止在 Fragment 的界面（View）还没完全准备好时，就提前去执行数据加载（loadSummary()），从而导致程序崩溃（空指针异常）*/
 
-    /** 用 show/hide 切页时不会走 onResume，靠这个回调在重新露出来时刷新数字 */
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden && ready) loadSummary()
     }
-
+/**首页从别的页签切回来时，刷新一遍汇总数字。(参数是系统自动调的)*/
     private fun greetingRes(): Int {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when {
@@ -81,7 +83,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    /** 主卡片副标题显示未完成条数，深色模式入口显示当前是深还是浅 */
     private fun loadSummary() {
         tvThemeSub.text = getString(
             if (themeManager.isDark()) R.string.tile_theme_sub_dark
@@ -97,7 +98,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
     }
-
+    /**在不阻塞主线程（UI 线程）的前提下，从数据库获取待办事项列表，统计未完成的任务数量，并根据统计结果动态更新界面上的副标题文本*/
     /** 选中底部导航的某一项，会触发 MainActivity 里的监听去 show/hide */
     private fun openTab(itemId: Int) {
         requireActivity().findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = itemId

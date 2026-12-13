@@ -11,7 +11,6 @@ import com.example.loginactivity.data.Todo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 object AlarmScheduler {
 /**闹钟定时提醒调度器。它的核心作用是：计算出一个未来的时间点，
  * 让系统在app关闭时也能发送通知
@@ -26,18 +25,8 @@ object AlarmScheduler {
         val triggerAt = todo.deadline - todo.remindBeforeMinutes * 60_000L
         val now = System.currentTimeMillis()
 
-        // 排查用：Logcat 里过滤 AlarmScheduler，就能看到到底排到了几点
-        Log.d(
-            TAG,
-            "排闹钟 待办[${todo.id}]「${todo.title}」 截止=${fmt(todo.deadline)} " +
-                "触发=${fmt(triggerAt)} 现在=${fmt(now)} 相差=${(triggerAt - now) / 1000}秒 " +
-                "时区=${TimeZone.getDefault().id}"
-        )
-
-        if (triggerAt <= now) {
-            Log.w(TAG, "触发时间已经过去，不排闹钟。相差 ${(triggerAt - now) / 1000} 秒")
-            return
-        }
+        // 触发时间已经过去就不排，否则系统会立即响一次
+        if (triggerAt <= now) return
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
     //向 Android 系统申请一个AlarmManager，如果不是返回一个null防止崩溃
@@ -45,7 +34,6 @@ object AlarmScheduler {
 
         // Android 12(S) 起精确闹钟要单独授权；没授权就退化成非精确的 set()，至少还能响
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-            Log.w(TAG, "没有精确闹钟权限，退化成 set()，Doze 下可能延迟")
             alarmManager.set(
                 //向 Android 系统注册一个“一次性”的定时任务
                 AlarmManager.RTC_WAKEUP,//闹钟类型

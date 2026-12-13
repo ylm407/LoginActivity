@@ -26,7 +26,7 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
         items.addAll(list)  // 把传进来的那批待办，全部装进 Adapter 自己的 items 列表里
         notifyDataSetChanged()//RecyclerView.Adapter 提供的方法，刷新界面
     }
-/**数据更新*/
+/**数据更新，把新的数据装入可变列表*/
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TodoViewHolder {
         val view = LayoutInflater.from(parent.context)  // 拿到布局加载器（用列表所在的上下文）
             .inflate(R.layout.item_todo, parent, false)  // 把 item_todo.xml 解析成 View；false 表示先别挂到 parent 上

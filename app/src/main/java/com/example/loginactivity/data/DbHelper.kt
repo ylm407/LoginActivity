@@ -54,8 +54,8 @@ class DbHelper private constructor(context: Context) :
         private const val DB_VERSION = 2
 
         //定义数据库名称和版本号
-        @Volatile//instance作为缓存那个唯一的 DbHelper 对象”，让全 App 只建立一次数据库连接，所以让ta写在主线程中
-        private var instance: DbHelper? = null//声明一个DbHelper类型变量
+        @Volatile//强制同步，让instance在多个线程之间可见
+        private var instance: DbHelper? = null//声明一个DbHelper类型变量，让全 App 只建立一次数据库连接，所以让ta写在主线程中
 
         fun get(context: Context): DbHelper {
             val cached = instance

@@ -41,7 +41,8 @@ dp 代表 MATCH_CONSTRAINT（匹配约束）。宽高完全由下面绑定的上
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/hint_title">
+                android:hint="@string/hint_title"
+                app:errorEnabled="true">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTitle"

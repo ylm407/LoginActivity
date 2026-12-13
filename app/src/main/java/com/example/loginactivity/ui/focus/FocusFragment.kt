@@ -7,6 +7,7 @@ import android.view.WindowManager  // Android SDK：窗口标志位（屏幕常�
 import android.widget.ProgressBar  // Android SDK：进度条控件
 import android.widget.TextView  // Android SDK：文本控件
 import android.widget.Toast  // Android SDK：短提示弹窗
+import androidx.core.widget.doAfterTextChanged  // AndroidX 扩展：文本变化回调
 import androidx.fragment.app.Fragment  // AndroidX：Fragment 基类
 import com.example.loginactivity.R  // 项目：资源索引（R.id / R.string）
 import com.example.loginactivity.TimeUtils  // 项目：秒数格式化成 mm:ss
@@ -44,6 +45,14 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
 
         btnStart.setOnClickListener { startFocus() }  // 点「开始专注」
         btnStop.setOnClickListener { stopFocus(showToast = true) }  // 点「结束本次」
+
+        clearErrorsOnEdit()  // 一改输入框就清掉上次的红字
+    }
+
+    /** 用户一改输入框，就把上一次的红字清掉 */
+    private fun clearErrorsOnEdit() {
+        etTarget.doAfterTextChanged { tilTarget.error = null }
+        etMinutes.doAfterTextChanged { tilMinutes.error = null }
     }
 
     private fun startFocus() {  // 开始一次专注

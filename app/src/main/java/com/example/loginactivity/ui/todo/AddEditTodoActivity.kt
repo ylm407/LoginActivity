@@ -3,6 +3,7 @@ package com.example.loginactivity.ui.todo  // 声明包名，与目录结构一�
 import android.app.DatePickerDialog  // Android SDK：日期选择对话框
 import android.app.TimePickerDialog  // Android SDK：时间选择对话框
 import android.os.Bundle  // Android SDK：Activity 的状态容器
+import android.view.MotionEvent  // Android SDK：触摸事件
 import android.view.View  // Android SDK：控件基类，这里用来给 findViewById 指定泛型
 import android.widget.ArrayAdapter  // Android SDK：给 Spinner 用的简易适配器
 import android.widget.Spinner  // Android SDK：下拉选择框
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity  // AndroidX：带标题栏支�
 import androidx.core.view.ViewCompat  // AndroidX：兼容层，抹平各系统版本的 insets 差异
 import androidx.core.view.WindowInsetsCompat  // AndroidX：系统占用区域（状态栏 / 导航栏 / 键盘）的类型定义
 import androidx.core.view.updatePadding  // AndroidX 扩展函数：只改指定边的内边距，其他边保持原值
+import androidx.core.widget.doAfterTextChanged  // AndroidX 扩展：文本变化回调
 import androidx.lifecycle.lifecycleScope  // AndroidX：绑定生命周期的协程作用域
 import com.example.loginactivity.R  // 项目资源索引
 import com.example.loginactivity.SessionManager  // 项目自定义：登录会话
@@ -60,6 +62,7 @@ class AddEditTodoActivity : AppCompatActivity() {
         }/**核心数据获取与权限拦截，如果没有登录的话就会返回*/
 
         bindViews()  // 找齐 8 个控件
+        clearErrorsOnEdit()  // 一改标题就清掉上次的红字
         setupToolbar()  // 配置标题栏
         setupSpinners()  // 给两个下拉框装适配器
         updateDeadlineText()  // 先把默认时间显示出来
@@ -81,6 +84,17 @@ class AddEditTodoActivity : AppCompatActivity() {
         btnPickDeadline = findViewById(R.id.btnPickDeadline)  // 选时间按钮
         tvDeadline = findViewById(R.id.tvDeadline)  // 时间文字
         btnSave = findViewById(R.id.btnSave)//底部保存按钮
+    }
+
+    /** 用户一改标题，就把上一次的红字清掉 */
+    private fun clearErrorsOnEdit() {
+        etTitle.doAfterTextChanged { tilTitle.error = null }
+    }
+
+    /** 手指按到屏幕任何地方就先清红字，只有点「保存」且校验不过时才重新出现 */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) tilTitle.error = null
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun applyImeInsets() {

@@ -1,9 +1,11 @@
 package com.example.loginactivity
 
 import android.os.Bundle
+import android.view.MotionEvent
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.loginactivity.data.UserRepository
 import com.google.android.material.button.MaterialButton
@@ -30,6 +32,8 @@ class RegisterActivity : AppCompatActivity() {
 
         bindViews()
 
+        clearErrorsOnEdit()  // 用户一改输入框就清掉上次的红字
+
         btnRegister.setOnClickListener { register() }
         tvGoLogin.setOnClickListener { finish() }
     }
@@ -46,6 +50,23 @@ class RegisterActivity : AppCompatActivity() {
         // 两个密码框的眼睛图标：隐藏时闭眼、明文时睁眼
         tilPassword.setupPasswordToggle(etPassword)
         tilConfirm.setupPasswordToggle(etConfirm)
+    }
+
+    /** 用户一改输入框，就把上一次的红字清掉 */
+    private fun clearErrorsOnEdit() {
+        etUsername.doAfterTextChanged { tilUsername.error = null }
+        etPassword.doAfterTextChanged { tilPassword.error = null }
+        etConfirm.doAfterTextChanged { tilConfirm.error = null }
+    }
+
+    /** 手指按到屏幕任何地方就先清红字，只有点「注册」且校验不过时才重新出现 */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            tilUsername.error = null
+            tilPassword.error = null
+            tilConfirm.error = null
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     /**

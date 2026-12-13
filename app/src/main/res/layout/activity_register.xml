@@ -43,7 +43,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
-                android:hint="用户名">
+                android:hint="用户名"
+                app:errorEnabled="true">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRegUsername"
@@ -60,6 +61,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="密码"
+                app:errorEnabled="true"
                 app:endIconMode="custom"
                 app:endIconDrawable="@drawable/ic_eye_off">
 
@@ -78,6 +80,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="确认密码"
+                app:errorEnabled="true"
                 app:endIconMode="custom"
                 app:endIconDrawable="@drawable/ic_eye_off">
 
