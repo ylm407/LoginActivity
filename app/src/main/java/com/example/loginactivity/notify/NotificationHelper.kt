@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -20,8 +21,8 @@ object NotificationHelper {//创建一个单例
 
     private const val TAG = "NotificationHelper"
 
-    const val CHANNEL_REMINDER = "reminder"//定义一个字符串常量，创建通知渠道的id
-    const val CHANNEL_FOCUS = "focus"
+    const val CHANNEL_REMINDER = "reminder"//定义一个字符串常量，创建通知渠道的ID
+    const val CHANNEL_FOCUS = "focus"//同上
 
     private const val FOCUS_NOTIFICATION_ID = 10086//专注完成”通知的唯一身份标识
 
@@ -29,13 +30,13 @@ object NotificationHelper {//创建一个单例
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return//做一个版本判断
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         //从系统中获取通知管理器服务，防止空指针异常
-        manager.createNotificationChannel(
-            NotificationChannel(
+        manager.createNotificationChannel(//把分类注册到系统里
+            NotificationChannel(//新建一个通知分类的实体
                 CHANNEL_REMINDER,
                 context.getString(R.string.channel_reminder),
                 NotificationManager.IMPORTANCE_HIGH
             )
-            //创建待办通知渠道 渠道id  渠道id 渠道名称
+            //创建待办通知渠道 渠道id  渠道名称  渠道重要性
         )
         manager.createNotificationChannel(
             NotificationChannel(
@@ -46,18 +47,19 @@ object NotificationHelper {//创建一个单例
         )
     }
 
-    /**检查通知权限*/
+
     fun canNotify(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         //判断是否是Android13以上的版本
-        val granted = ContextCompat.checkSelfPermission(
+        val granted = ContextCompat.checkSelfPermission(//Android 官方提供的一个“查权限”的方法
             context,
             Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED//检查结果是否已经授权
+        ) == PackageManager.PERMISSION_GRANTED//官方常量官方定义的一个常量，代表“已授权 / 允许
+        //检查结果是否已经授权
         if (!granted) Log.w(TAG, "没有 POST_NOTIFICATIONS 权限，通知直接丢弃")
         return granted
     }
-
+    /**检查通知权限*/
   /** 显示代办提醒通知*/
 
    @SuppressLint("MissingPermission")//权限已在 canNotify() 里检查过，lint 无法跨函数识别
@@ -65,27 +67,29 @@ object NotificationHelper {//创建一个单例
         if (!canNotify(context)) return
         createChannels(context)//调用前面创建的渠道
 
-        val contentIntent = PendingIntent.getActivity(//创建一个启动activity的延迟执行意图
+        val contentIntent = PendingIntent.getActivity(//创建一个启动activity的延迟执行意图，专门用于在未来启动一个 Activity
             context,
             todoId.toInt(),//区分不同PendingIntent的编码
             Intent(context, MainActivity::class.java),//点击后打开mainactivity
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE//标志位，告诉系统组合控制组件的运行模式或安全策略，这里是更新和不可修改
+            FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+             //标志位，告诉系统组合控制组件的运行模式或安全策略，这里是更新和不可修改
         )
 /**构建点击后的跳转逻辑*/
-        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)//通道和方法建立联系
             .setSmallIcon(R.drawable.ic_todo)//显示小图标
             .setContentTitle(context.getString(R.string.notify_todo_title, title))
             .setContentText(content)//设置通知的正文内容
-            .setStyle(NotificationCompat.BigTextStyle().bigText(content))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content))//：允许用户用手指把通知往下拉，展开看完整的长文本
+            .setPriority(NotificationCompat.PRIORITY_HIGH)//设置高优先级
+            .setAutoCancel(true)//点完自动消失
             .setContentIntent(contentIntent)
             .build()
 /** 配置通知的各项属性*/
       NotificationManagerCompat.from(context).notify(todoId.toInt(), notification)
       Log.d(TAG, "已发出待办通知 id=${todoId.toInt()} 标题=$title")
     }
-/**显示专注完成通知*/
+/**显示待办完成通知*/
+/**专注，同上*/
     @SuppressLint("MissingPermission")//同上，权限已在 canNotify() 里检查过
     fun showFocusDone(context: Context, target: String) {
         if (!canNotify(context)) return
@@ -95,7 +99,7 @@ object NotificationHelper {//创建一个单例
             context,
             FOCUS_NOTIFICATION_ID,
             Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_FOCUS)

@@ -82,13 +82,22 @@
     <string name="hint_focus_minutes">时长（分钟）</string>
     <string name="focus_default_time">25:00</string>
     <string name="action_start_focus">开始专注</string>
-    <string name="action_stop_focus">结束本次</string>
-    <string name="focus_hint">计时期间请保持专注；结束后会收到通知</string>
+    <string name="action_focus_pause">暂停</string>
+    <string name="action_focus_resume">继续</string>
+    <string name="action_focus_finish_early">提前结束</string>
+    <string name="action_focus_discard">本次作废</string>
+    <string name="focus_hint">计时期间请保持专注；暂停后随时可以继续</string>
     <string name="error_target_empty">请填写本次专注目标</string>
     <string name="error_minutes_invalid">请输入 1 - 180 之间的分钟数</string>
     <string name="toast_focus_started">专注开始，加油</string>
-    <string name="toast_focus_stopped">已结束本次专注</string>
+    <string name="toast_focus_paused">已暂停，随时可以继续</string>
+    <string name="toast_focus_resumed">继续专注</string>
+    <string name="toast_focus_finished_early">已提前结束，「%1$s」计入本次完成</string>
+    <string name="toast_focus_discarded">本次专注已作废，没有留下记录</string>
     <string name="toast_focus_done">专注完成，休息一下吧</string>
+    <string name="confirm_focus_discard_title">作废本次专注</string>
+    <string name="confirm_focus_discard_message">作废后计时清空，也不会留下完成记录，确定吗？</string>
+    <string name="action_discard_confirm">作废</string>
 
     <!-- 我的 -->
     <string name="profile_header">我的</string>

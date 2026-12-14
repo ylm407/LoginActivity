@@ -24,12 +24,9 @@ object AlarmScheduler {
     fun schedule(context: Context, todo: Todo) {
         val triggerAt = todo.deadline - todo.remindBeforeMinutes * 60_000L
         val now = System.currentTimeMillis()
-
-        // 触发时间已经过去就不排，否则系统会立即响一次
         if (triggerAt <= now) return
-
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-    //向 Android 系统申请一个AlarmManager，如果不是返回一个null防止崩溃
+        //向 Android 系统申请一个AlarmManager，如果不是返回一个null防止崩溃
         val pendingIntent = buildPendingIntent(context, todo, PendingIntent.FLAG_UPDATE_CURRENT)//调用下面函数，定时启动ReminderReceiver
 
         // Android 12(S) 起精确闹钟要单独授权；没授权就退化成非精确的 set()，至少还能响
@@ -67,15 +64,16 @@ object AlarmScheduler {
         Log.d(TAG, "已取消闹钟 待办[$todoId]")
     }
 /**按 todoId 找到当初排的那个闹钟，把它撤掉，让这条待办不再提醒。*/
-    private fun buildPendingIntent(context: Context, todo: Todo, flags: Int): PendingIntent {
+    private fun buildPendingIntent(context: Context, todo: Todo, flags: Int): PendingIntent
+    {
         val intent = Intent(context, ReminderReceiver::class.java).apply{
-            //创建一个intent对象，定时任务出发时启动ReminderReceiver
-            putExtra(ReminderReceiver.EXTRA_TODO_ID, todo.id)
+            //创建一个intent对象，定时任务出发时启动ReminderReceiverputExtra(ReminderReceiver.EXTRA_TODO_ID, todo.id)
+
             putExtra(ReminderReceiver.EXTRA_TITLE, todo.title)
             putExtra(
                 ReminderReceiver.EXTRA_CONTENT,
                 todo.description.ifBlank { context.getString(R.string.notify_todo_default_content) }
-            )//利用PutExtra打包数据并绑定ReminderReceive的标签和用户协商的数据内容
+            )//利用PutExtra打包数据并绑定ReminderReceive的标签和用户待办的id title description
         }
         return PendingIntent.getBroadcast(
             context,//用谁的身份发
@@ -83,5 +81,5 @@ object AlarmScheduler {
             intent,//内容
             flags or PendingIntent.FLAG_IMMUTABLE//开关：更新旧值 + 内容不可被改
         )
-    }
+    }/**打包一个“待处理的广播”，用来在未来某个时刻（比如闹钟响了）自动通知系统去执行“弹出提醒”的操作*/
 }

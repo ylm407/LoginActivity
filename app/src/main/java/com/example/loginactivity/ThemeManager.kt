@@ -18,7 +18,7 @@ class ThemeManager(context: Context) {
     // 独立一个 SharedPreferences 文件，与登录会话（session）分开
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** 当前界面是不是深色（跟随系统时要读系统的配置） */
+    /**拿到的全局上下文，去执行getSharedPreferences 这个方法，让它返回一个本地存储对象。  */
     fun isDark(): Boolean {
         val mode = prefs.getInt(KEY_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         return when (mode) {
@@ -29,22 +29,19 @@ class ThemeManager(context: Context) {
         }
     }
 
-    /** 切换深浅色：先存下来，再让框架重建所有界面 */
+    /** 根据状态选择深浅模式，没选解释默认模式 */
     fun setDark(enabled: Boolean) {
         val mode = if (enabled) AppCompatDelegate.MODE_NIGHT_YES
         else AppCompatDelegate.MODE_NIGHT_NO
         prefs.edit().putInt(KEY_MODE, mode).apply()
         AppCompatDelegate.setDefaultNightMode(mode)   // 调用后所有 Activity 重建，界面闪一下
     }
-
+/**点击开关时调用，并把选择保存*/
     companion object {
         private const val PREFS_NAME = "theme"
         private const val KEY_MODE = "night_mode"
 
-        /**
-         * App 启动时调用，把上次的选择应用上。
-         * 必须在任何 Activity 创建之前调用，否则会白闪一次。
-         */
+
         fun applySaved(context: Context) {
             val mode = context.applicationContext
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -52,4 +49,7 @@ class ThemeManager(context: Context) {
             AppCompatDelegate.setDefaultNightMode(mode)
         }
     }
-}
+} /**
+ * App 启动时调用，把上次的选择应用上。
+ * 必须在任何 Activity 创建之前调用，否则会白闪一次。
+ */

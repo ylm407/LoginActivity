@@ -16,7 +16,7 @@ class ReminderReceiver : BroadcastReceiver() {//// ①继承广播接收器基�
         val title = intent.getStringExtra(EXTRA_TITLE) ?: context.getString(R.string.app_name)
         val content = intent.getStringExtra(EXTRA_CONTENT)
             ?: context.getString(R.string.notify_todo_default_content)
-
+// //接受AlarmScheduler传过来的用户填写的信息，赋值后传给showTodoReminder函数
         NotificationHelper.showTodoReminder(context, todoId, title, content)
         Log.d("ReminderReceiver", "收到提醒广播 待办[$todoId] 标题=$title 内容=$content")
     }

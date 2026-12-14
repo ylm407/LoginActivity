@@ -63,16 +63,16 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- 大字倒计时：64sp 等宽字体，数字跳动时宽度不抖 -->
+    <!-- 大字倒计时：56sp 等宽字体，数字跳动时宽度不抖 -->
     <TextView
         android:id="@+id/tvTimer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:fontFamily="monospace"
         android:gravity="center"
         android:text="@string/focus_default_time"
-        android:textSize="64sp"
+        android:textSize="56sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -84,19 +84,19 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:max="100"
         android:progress="0"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTimer" />
 
-    <!-- 开始按钮：计时期间会被禁用 -->
+    <!-- 主按钮：文字随状态变成 开始专注 / 暂停 / 继续 -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStartFocus"
         android:layout_width="0dp"
         android:layout_height="52dp"
-        android:layout_marginTop="28dp"
+        android:layout_marginTop="20dp"
         android:text="@string/action_start_focus"
         android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -111,23 +111,37 @@
         android:layout_height="48dp"
         android:layout_marginTop="10dp"
         android:enabled="false"
-        android:text="@string/action_stop_focus"
+        android:text="@string/action_focus_finish_early"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnStartFocus" />
+
+    <!-- 作废按钮：文字样式，视觉上比结束更轻，避免误点 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDiscardFocus"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="0dp"
+        android:layout_height="42dp"
+        android:layout_marginTop="4dp"
+        android:enabled="false"
+        android:text="@string/action_focus_discard"
+        android:textColor="@color/text_secondary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnStopFocus" />
 
     <!-- 底部灰色提示语：居中，13sp -->
     <TextView
         android:id="@+id/tvFocusHint"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="6dp"
         android:gravity="center"
         android:text="@string/focus_hint"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnStopFocus" />
+        app:layout_constraintTop_toBottomOf="@id/btnDiscardFocus" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
