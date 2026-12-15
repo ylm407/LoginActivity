@@ -144,4 +144,36 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnDiscardFocus" />
 
+    <!-- 随机名言：放在页面最下面，每次进页面或开始专注换一条，最多两行 -->
+    <TextView
+        android:id="@+id/tvQuote"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnNewQuote"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvFocusHint"
+        app:layout_constraintVertical_bias="1.0" />
+
+    <!-- 换一句名言：刷新图标按钮，和名言同一行靠右 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNewQuote"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/action_new_quote"
+        app:icon="@drawable/ic_refresh"
+        app:iconTint="?attr/colorPrimary"
+        app:layout_constraintBottom_toBottomOf="@id/tvQuote"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvQuote" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

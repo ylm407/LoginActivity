@@ -16,4 +16,16 @@
         <item>提前 30 分钟</item>
         <item>提前 1 小时</item>
     </string-array>
+
+    <!-- 专注页随机名言，随机抽取一条显示 -->
+    <string-array name="focus_quotes">
+        <item>Success is not final, failure is not fatal: it is the courage to continue that counts. — Winston Churchill</item>
+        <item>The best way to predict the future is to create it. — Peter Drucker</item>
+        <item>Cease to struggle and you cease to live. — Thomas Carlyle</item>
+        <item>My heart, the bird of the wilderness, has found its sky in your eyes. — Rabindranath Tagore</item>
+        <item>Real generosity towards the future lies in giving all to the present. — The Myth of Sisyphus</item>
+        <item>I am not afraid of storms, for I am learning how to sail my ship. — Little Women, Louisa May Alcott</item>
+        <item>Ever tried. Ever failed. No matter. Try again. Fail again. Fail better. — Worstward Ho, Samuel Beckett</item>
+        <item>A reader lives a thousand lives before he dies. The man who never reads lives only one. — George R.R. Martin</item>
+    </string-array>
 </resources>

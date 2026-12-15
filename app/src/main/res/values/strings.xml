@@ -82,6 +82,7 @@
     <string name="hint_focus_minutes">时长（分钟）</string>
     <string name="focus_default_time">25:00</string>
     <string name="action_start_focus">开始专注</string>
+    <string name="action_new_quote">换一句名言</string>
     <string name="action_focus_pause">暂停</string>
     <string name="action_focus_resume">继续</string>
     <string name="action_focus_finish_early">提前结束</string>
