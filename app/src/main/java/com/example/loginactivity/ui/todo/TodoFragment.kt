@@ -30,7 +30,7 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
     private lateinit var emptyView: TextView  // "暂无待办"那行文字，列表为空时显示
     /**延迟初始化，避免了后续的判空操作。
       */
-    private var userId: Long = -1L//声明一个用于记录“当前用户身份”的变量，并给它设置了一个代表“未登录”或“无效”的初始状态。
+    private var userId: Long = -1L
     private var sortDesc = false
     private var selectedCategory = ""  // 当前分类筛选，空串表示全部
     private lateinit var searchEdit: EditText
@@ -51,7 +51,6 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             onDoneChanged = { todo, done -> updateDone(todo, done) },
             onPinClick = { todo -> togglePinned(todo) }
         )
-        /**把执行逻辑传给刚才画好的卡片，在点击卡片时能执行fragment的逻辑代码*/
         selectedCategory = savedInstanceState?.getString(KEY_CATEGORY) ?: ""  // 旋转屏幕后把上次选的分类捡回来
         val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupCategory)
         val labels = listOf(getString(R.string.todo_filter_all)) + resources.getStringArray(R.array.categories)
@@ -63,25 +62,27 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
             }
             chipGroup.addView(chip)
         }
-        /**可点击标签，可自动恢复状态*/
-        chipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
-            val checked = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) }
+        /**设置可点击标签，可自动恢复状态*/
+        chipGroup.setOnCheckedStateChangeListener { group, checkedIds ->//标签组  id
+            val checked = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) }//拿到id才执行
             selectedCategory = if (checked == null || checked.text == getString(R.string.todo_filter_all)) ""
                                else checked.text.toString()
             loadTodos()  // 换分类立刻重查
         }
-        val recycler = view.findViewById<RecyclerView>(R.id.recyclerTodo)  // 找到列表控件
+        /**记分类，重新查列表*/
+
+        val recycler = view.findViewById<RecyclerView>(R.id.recyclerTodo)
         recycler.layoutManager = LinearLayoutManager(requireContext())  //线性排列
         recycler.adapter = adapter  //给列表设置适配器
 
-        view.findViewById<FloatingActionButton>(R.id.fabAdd).setOnClickListener {  // 右下角"＋"按钮的点击事件
-            openEditor(-1L)  // 传 -1 表示新增（编辑页靠这个值区分模式）
+        view.findViewById<FloatingActionButton>(R.id.fabAdd).setOnClickListener {
+            openEditor(-1L)
         }
        /**给分类标签加上“点击筛选”功能，把待办列表显示出来，并让右下角的“＋”按钮能打开新增页面。*/
 
         sortDesc = savedInstanceState?.getBoolean(KEY_SORT_DESC) ?: false  // 旋转屏幕后把上次的排序方向捡回来
         val tvSort = view.findViewById<TextView>(R.id.tvSubtitle)
-        tvSort.text = getString(if (sortDesc) R.string.todo_sort_desc else R.string.todo_sort_asc)  // 先把当前排序方式写在上面
+        tvSort.text = getString(if (sortDesc) R.string.todo_sort_desc else R.string.todo_sort_asc)
         tvSort.setOnClickListener {  // 点一下换方向，一开始是早到晚
             sortDesc = !sortDesc
             tvSort.text = getString(if (sortDesc) R.string.todo_sort_desc else R.string.todo_sort_asc)
@@ -101,7 +102,7 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
         loadJob?.cancel()  // 上一次查询还没回来就取消，防止输入快时旧结果把新结果盖掉
         loadJob = viewLifecycleOwner.lifecycleScope.launch {//协程启动
             val todos = repository.listByUser(userId, order, keyword, selectedCategory)  // 获取这个用户的待办，可叠加关键词和分类筛选
-            adapter.submitList(todos)  // 把整批数据交给适配器，API，自动刷新
+            adapter.submitList(todos)
             emptyView.text = getString(  // 列表为空时按原因给不同提示
                 when {
                     keyword.isNotEmpty() -> R.string.todo_search_empty
