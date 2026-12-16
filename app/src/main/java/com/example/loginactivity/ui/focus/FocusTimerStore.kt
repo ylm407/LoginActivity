@@ -83,7 +83,7 @@ class FocusTimerStore(context: Context) {
     fun clear() {
         prefs.edit().clear().apply()
     }
-    /**  收尾：不管结束还是作废，状态都归零 */
+    /**  收尾：把当前记录的东西都清零 */
     private companion object {
         const val PREFS_NAME = "focus_timer"
         const val KEY_PHASE = "phase"

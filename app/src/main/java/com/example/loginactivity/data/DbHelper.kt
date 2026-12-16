@@ -31,7 +31,8 @@ class DbHelper private constructor(context: Context) :
                 category TEXT NOT NULL DEFAULT '',
                 deadline INTEGER NOT NULL,
                 remindBeforeMinutes INTEGER NOT NULL DEFAULT 0,
-                isDone INTEGER NOT NULL DEFAULT 0
+                isDone INTEGER NOT NULL DEFAULT 0,
+                isPinned INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -40,9 +41,9 @@ class DbHelper private constructor(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_TODOS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_USERS")//接受一个参数db，然后执行一条不返回数据的 SQL 语句
-        onCreate(db)
+        if (oldVersion < 3) {  // v2 -> v3：只加置顶列，保留用户和待办数据，不再删表重建
+            db.execSQL("ALTER TABLE $TABLE_TODOS ADD COLUMN isPinned INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     //当 App 的数据库版本号变了时，这段代码会把旧表全部删掉，然后按新代码重新建表
@@ -51,15 +52,14 @@ class DbHelper private constructor(context: Context) :
         const val TABLE_TODOS = "todos"
 
         private const val DB_NAME = "login_app.db"
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
 
-        //定义数据库名称和版本号
         @Volatile//强制同步，让instance在多个线程之间可见
         private var instance: DbHelper? = null//声明一个DbHelper类型变量，让全 App 只建立一次数据库连接，所以让ta写在主线程中
 
         fun get(context: Context): DbHelper {
             val cached = instance
-            if (cached != null) return cached          // （快路径）如果 cached 不是空的，说明实例已经创建过了，直接返回，不加锁。
+            if (cached != null) return cached  // （快路径）如果 cached 不是空的，说明实例已经创建过了，直接返回，不加锁。
 
             synchronized(this) { //同一时间只允许一个线程进入这个代码块，若为空，进入慢路径
                 val again = instance

@@ -61,9 +61,9 @@ class AddEditTodoActivity : AppCompatActivity() {
             return
         }/**核心数据获取与权限拦截，如果没有登录的话就会返回*/
 
-        bindViews()  // 找齐 8 个控件
-        clearErrorsOnEdit()  // 一改标题就清掉上次的红字
-        setupToolbar()  // 配置标题栏
+        bindViews()
+        clearErrorsOnEdit()
+        setupToolbar()
         setupSpinners()  // 给两个下拉框装适配器
         updateDeadlineText()  // 先把默认时间显示出来
 /**界面组件的初始化与配置*/
@@ -159,8 +159,8 @@ class AddEditTodoActivity : AppCompatActivity() {
 
     private fun pickDeadline() {
         val calendar = Calendar.getInstance()//向系统申请一个新的日历对象
-        calendar.timeInMillis = deadlineMillis
-        DatePickerDialog(  //开始构造一个日期选择对话框
+        calendar.timeInMillis = deadlineMillis//调到默认值
+        val dialog = DatePickerDialog(  //开始构造一个日期选择对话框，存成变量以便设置最小日期
             this,
             { _, year, month, dayOfMonth ->
                 TimePickerDialog(//创建一个时分选择对话框
@@ -168,6 +168,10 @@ class AddEditTodoActivity : AppCompatActivity() {
                     { _, hourOfDay, minute ->
                         calendar.set(year, month, dayOfMonth, hourOfDay, minute, 0)
                         calendar.set(Calendar.MILLISECOND, 0)  // API 毫秒清零
+                        if (calendar.timeInMillis < System.currentTimeMillis()) {  // 选的日期时间是过去，不允许
+                            Toast.makeText(this@AddEditTodoActivity, R.string.error_deadline_past, Toast.LENGTH_SHORT).show()
+                            return@TimePickerDialog
+                        }
                         deadlineMillis = calendar.timeInMillis  //把用户刚才写的目标时间换算成十分秒
                         updateDeadlineText()  //刷新屏幕上那行时间
                     },
@@ -180,7 +184,9 @@ class AddEditTodoActivity : AppCompatActivity() {
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
             /**时间框显示截止日期 JDK */
-        ).show()
+        )
+        dialog.datePicker.minDate = System.currentTimeMillis()  // 今天之前的日期不可选
+        dialog.show()  // 设置完最小日期后再显示
     }
 /**页面依次弹出日期选择框和时间选择框；两次都选完后，把结果拼成一个毫秒时间戳，保存到 deadlineMillis，并刷新按钮上的文字。*/
 private fun save() {
@@ -190,6 +196,10 @@ private fun save() {
             tilTitle.error = getString(R.string.error_title_empty)
             return
         }//如果没有标题，在输入框下方显示红字，并给边框描红
+        if (deadlineMillis < System.currentTimeMillis()) {  // 编辑旧待办时原截止时间可能已过，必须重选
+            Toast.makeText(this, R.string.error_deadline_past, Toast.LENGTH_SHORT).show()
+            return
+        }
 /**校验*/
         val todo = Todo(  // 定义一个TODO类型的变量
             id = todoId,  // 新增时是 -1，编辑时是真实 id
@@ -199,7 +209,8 @@ private fun save() {
             category = spinnerCategory.selectedItem?.toString().orEmpty(),  // 分类取选中项的文字
             deadline = deadlineMillis,  // 截止时间戳
             remindBeforeMinutes = remindValues[spinnerRemind.selectedItemPosition],  // 用下标换成分钟数
-            isDone = existing?.isDone ?: false  // 编辑时保住原来的完成状态，新增时默认未完成
+            isDone = existing?.isDone ?: false,  // 编辑时保住原来的完成状态，新增时默认未完成
+            isPinned = existing?.isPinned ?: false  // 编辑时保住置顶状态，新增时默认不置顶
         )
 /**把界面上分散在各个控件里的值，收集成一个 Todo 对象*/
         btnSave.isEnabled = false  //数据库异步，防止协程没跑完多次点击

@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView  // AndroidX：列表控件及 Adapter / ViewHolder 基类
@@ -14,16 +15,16 @@ import com.google.android.material.card.MaterialCardView  // Material 库：圆�
 import com.google.android.material.checkbox.MaterialCheckBox  // Material 库：复选框
 
 class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
-    private val onClick: (Todo) -> Unit,  // 点击回调，(Todo) -> Unit 是 Kotlin 的函数类型
-    private val onLongClick: (Todo) -> Unit,  // 长按回调，在 TodoFragment 里就是把具体动作塞进去
-    private val onDoneChanged: (Todo, Boolean) -> Unit  // 勾选变化回调：哪条待办、勾没勾上
+    private val onClick: (Todo) -> Unit,
+    private val onLongClick: (Todo) -> Unit,
+    private val onDoneChanged: (Todo, Boolean) -> Unit,
+    private val onPinClick: (Todo) -> Unit
 ) : RecyclerView.Adapter<TodoAdapter.TodoViewHolder>() {//继承并指定当前适配器使用哪种类型的 ViewHolder
 
-    private val items = mutableListOf<Todo>()//创建一个可变的（Mutable）列表
-
-    fun submitList(list: List<Todo>) {//接收一个只读的 Todo 列表
-        items.clear()  // 先清空内部旧数据
-        items.addAll(list)  // 把传进来的那批待办，全部装进 Adapter 自己的 items 列表里
+    private val items = mutableListOf<Todo>()
+    fun submitList(list: List<Todo>) {
+        items.clear()
+        items.addAll(list)
         notifyDataSetChanged()//RecyclerView.Adapter 提供的方法，刷新界面
     }
 /**数据更新，把新的数据装入可变列表*/
@@ -49,6 +50,7 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
         private val tvDesc: TextView = itemView.findViewById(R.id.tvDesc)  // 描述
         private val tvCategory: TextView = itemView.findViewById(R.id.tvCategory)  // 分类标签
         private val tvDeadline: TextView = itemView.findViewById(R.id.tvDeadline)  // 截止时间
+        private val ivPin: ImageView = itemView.findViewById(R.id.ivPin)  // 置顶图钉
 
         fun bind(todo: Todo) {
             val context = itemView.context//获取当前视图所在的上下文
@@ -76,12 +78,14 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
             //获取todo表里面的isdone属性，动态设置文本删除线（根据任务是否完成）
 
             // 复用时先摘掉监听再改状态，避免触发上一次的 onDoneChanged
-            cbDone.setOnCheckedChangeListener(null)  // 第一步：先摘掉监听
-            cbDone.isChecked = todo.isDone  // 第二步：再改勾选状态（此时不会误触发回调）
-            cbDone.setOnCheckedChangeListener { _, checked -> onDoneChanged(todo, checked) }  // 第三步：挂回去，用户手点时通知外部
+            cbDone.setOnCheckedChangeListener(null)
+            cbDone.isChecked = todo.isDone  //
+            cbDone.setOnCheckedChangeListener { _, checked -> onDoneChanged(todo, checked) }
 
             card.setOnClickListener { onClick(todo) }  // 点卡片：把这条待办抛给 Fragment
-            card.setOnLongClickListener {  // 长按卡片
+            ivPin.alpha = if (todo.isPinned) 1f else 0.35f  // 已置顶实心高亮，未置顶半透明
+            ivPin.setOnClickListener { onPinClick(todo) }  // 点图钉：置顶/取消置顶
+            card.setOnLongClickListener {
                 onLongClick(todo)  // 交给 Fragment 去弹删除确认框
                 true
                 /**将具体的数据（Todo 对象）渲染到界面上，并处理各种状态（如逾期、已完成、点击事件等）。*/

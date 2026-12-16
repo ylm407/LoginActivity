@@ -32,21 +32,21 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
     private lateinit var btnDiscard: MaterialButton  // 本次作废：不留记录
     private lateinit var tvQuote: TextView  // 随机名言
     private lateinit var btnNewQuote: MaterialButton  // 换一句名言
-    private var quoteIndex = -1  // 上一条名言的下标，避免连续重复
+    private var quoteIndex = -1  // 保证第一次抽签时能顺利抽到第一句话，不会被防重复逻辑给卡住
 
     private lateinit var store: FocusTimerStore  // 计时状态放在 SharedPreferences 里，不靠内存变量
 
     private val handler = Handler(Looper.getMainLooper())//找得线程自带的给消息循环的类，并把handler绑在主线程looper上
 
-    private val ticker = object : Runnable {
+    private val ticker = object : Runnable {//构造一个匿名对象实现Runnable接口
         override fun run() {
-            refresh()  // 用时间戳重算，不依赖计时器自己数到哪了
+            refresh()//把界面按 store 里的状态重新摆一遍
             if (store.phase == FocusTimerStore.Phase.RUNNING) {
-                handler.postDelayed(this, 200L)  // 还在跑就继续排下一次
+                handler.postDelayed(this, 200L)//如果状态时running就再排下一次
             }
         }
     }
-    /**每次执行时刷新界面，并自动给自己排下一次（0.2 秒后），形成循环。*/
+    /**每次执行时刷新界面，这里利用run（）让系统能够在0.2秒后自动自行代码，形成循环。*/
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {  // View 创建完成后回调
         super.onViewCreated(view, savedInstanceState)  // 执行一遍父类（Fragment）里同名的方法
 
@@ -74,17 +74,17 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         showRandomQuote()  // 进页面先显示一条名言
     }
 
-    /** 用户一改输入框，就把上一次的红字清掉 */
     private fun clearErrorsOnEdit() {
         etTarget.doAfterTextChanged {
             tilTarget.error = null
-            previewWhileIdle()  // 还没开始时，让大字跟着输入框里的分钟数走
+            previewWhileIdle()
         }
         etMinutes.doAfterTextChanged {
             tilMinutes.error = null
             previewWhileIdle()
         }
     }
+    /**当用一概输入框就把红字删掉，并且下面的大字和输入框内的字一样*/
     private fun onPrimaryClick() {
         when (store.phase) {
             FocusTimerStore.Phase.IDLE -> startFocus()
@@ -118,8 +118,8 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
     } /** 开始一次新的专注 ，规范目标和专注时间填写的格式，并把初始信息存到sharedpreferences中*/
 
     private fun pauseFocus() {
-        store.pause(System.currentTimeMillis())
-        handler.removeCallbacks(ticker)  // 不跑了就不用再刷新
+        store.pause(System.currentTimeMillis())//获取状态
+        handler.removeCallbacks(ticker)
         Toast.makeText(requireContext(), R.string.toast_focus_paused, Toast.LENGTH_SHORT).show()
         refresh()
     }
@@ -130,7 +130,7 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         startTicking()
         refresh()
     }
-
+    /**“恢复专注”按钮的点击事件*/
     private fun complete(early: Boolean) {
         val phase = store.phase
         if (phase == FocusTimerStore.Phase.IDLE) return  // 本来就没在计时，什么都不做
@@ -162,7 +162,6 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
             .show()
     }/** 作废前先确认，避免手滑把已经跑了半小时的记录清掉 */
 
-    /** 作废：清状态、不发通知、不留记录 */
     private fun discard() {
         store.clear()
         stopTicking()
@@ -170,13 +169,13 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         refresh()
         Toast.makeText(requireContext(), R.string.toast_focus_discarded, Toast.LENGTH_SHORT).show()
     }
-
+    /** 作废：清状态、不发通知、不留记录 */
     private fun refresh() {
         when (store.phase) {
             FocusTimerStore.Phase.IDLE -> renderIdle()
             FocusTimerStore.Phase.RUNNING, FocusTimerStore.Phase.PAUSED -> renderRunning()
         }
-    }/** 把界面按 store 里的状态重新摆一遍，所有显示都由这里算出来！！ */
+    }/** 把界面按 store 里的状态重新摆一遍，所有显示都由这里算出来！*/
 
     private fun renderIdle() {
         applyKeepScreenOn(false)  // 没计时就不该常亮
@@ -228,19 +227,18 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
             progressTimer.progress = 0
             return
         }
-        val totalSec = minutes * 60//把用户输入的分钟数，换算成秒数
-        progressTimer.max = totalSec//进度条最大值设为总秒数
-        progressTimer.progress = totalSec  // 预览态进度条是满的，符合“还没消耗”的直觉
-        tvTimer.text = TimeUtils.formatClock(totalSec)//把秒数转换成用户可读的分：秒的形式
+        val totalSec = minutes * 60
+        progressTimer.max = totalSec//输入总秒数
+        progressTimer.progress = totalSec
+        tvTimer.text = TimeUtils.formatClock(totalSec)
     }
 
-    /** 随机显示一条名言；尽量不和上一条重复 */
     private fun showRandomQuote() {
         val quotes = resources.getStringArray(R.array.focus_quotes)
         if (quotes.isEmpty()) return
-        var next = Random.nextInt(quotes.size)
+        var next = Random.nextInt(quotes.size)//随机抽一个数字
         if (quotes.size > 1 && next == quoteIndex) {
-            next = (next + 1) % quotes.size  // 撞上一条就顺延到下一个，保证换一句
+            next = (next + 1) % quotes.size  //如果前后一样就顺延下一张，区域能保证不会越界
         }
         quoteIndex = next
         tvQuote.text = quotes[next]
@@ -268,12 +266,12 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
 
     /**停止刷新循环：移除尚未执行的 ticker，循环立即中断。*/
     override fun onResume() {
-        super.onResume()
+        super.onResume()//Activity进入“已恢复”状态，进入前台，并且准备好与用户进行交互时，系统就会调用这个方法
         if (!this::store.isInitialized) return  // View 还没建好时不碰
         refresh()
         if (store.phase == FocusTimerStore.Phase.RUNNING) startTicking()
     }
-
+    /**切换页面再回到页面时更新*/
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!this::store.isInitialized) return
@@ -285,10 +283,10 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
             if (store.phase == FocusTimerStore.Phase.RUNNING) startTicking()
         }
     }
-
+    /**用户切到别的页面了，停止计时，屏幕关闭；用户又切回来了，相反。*/
     override fun onDestroyView() {
         stopTicking()  // 必须撤掉，否则 Runnable 持有 View 会泄漏
         applyKeepScreenOn(false)  // 走了就别再让屏幕常亮
-        super.onDestroyView()
+        super.onDestroyView()//回收控件
     }
-}
+}   /**切到别的页面，彻底销毁*/

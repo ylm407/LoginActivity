@@ -45,6 +45,11 @@
     <string name="todo_sort_asc">按截止日期 · 早→晚 ⇅</string>
     <string name="todo_sort_desc">按截止日期 · 晚→早 ⇅</string>
     <string name="todo_empty">还没有待办\n点右下角 + 新建一条</string>
+    <string name="todo_search_hint">搜索待办标题</string>
+    <string name="todo_search_empty">没有找到匹配的待办</string>
+    <string name="todo_category_empty">该分类下暂无待办</string>
+    <string name="todo_filter_all">全部</string>
+    <string name="action_pin_toggle">置顶或取消置顶</string>
     <string name="todo_no_desc">无描述</string>
     <string name="todo_deadline">截止 %1$s</string>
     <string name="todo_overdue">已逾期 · %1$s</string>
@@ -60,6 +65,7 @@
     <string name="action_pick_deadline">选择日期和时间</string>
     <string name="action_save">保 存</string>
     <string name="error_title_empty">标题不能为空</string>
+    <string name="error_deadline_past">截止时间不能早于当前时间</string>
     <string name="toast_saved">已保存</string>
     <string name="confirm_delete_title">删除待办</string>
     <string name="confirm_delete_message">确定删除「%1$s」吗？删除后不可恢复。</string>

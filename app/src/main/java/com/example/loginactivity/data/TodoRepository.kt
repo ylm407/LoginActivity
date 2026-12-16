@@ -8,21 +8,26 @@ import kotlinx.coroutines.withContext
 
 
 class TodoRepository(context: Context) {
-
-    // 和 UserRepository 拿的是同一个 DbHelper 单例
-    private val helper = DbHelper.get(context.applicationContext)//它调用 get() 取得唯一的 DbHelper 实例，再存入 helper 字段；
-    // 此后这个 Repository 的所有数据库操作都通过 helper 完成
+    private val helper = DbHelper.get(context.applicationContext)
     suspend fun listByUser(
         userId: Long,
-        orderBy: String = ORDER_BY_DEADLINE_ASC  // 排序规则由调用方决定，默认“未完成在前、到期早的在前”
+        orderBy: String = ORDER_BY_DEADLINE_ASC,  // 排序规则由调用方决定，默认“置顶/未完成在前、到期早的在前”
+        keyword: String = "",
+        category: String = ""  // 分类筛选，空串表示全部
     ): List<Todo> = withContext(Dispatchers.IO) {
+        val query = keyword.trim()
+        val conditions = mutableListOf("userId = ?")
+        val args = mutableListOf(userId.toString())
+        if (query.isNotEmpty()) { conditions += "title LIKE ?"; args += "%$query%" }
+        if (category.isNotEmpty()) { conditions += "category = ?"; args += category }
+        val selection = conditions.joinToString(" AND ")
         helper.readableDatabase.query(//拿着只读权限，按照指定条件去数据库里“搜数据”，最后拿到一个“结果集指针”（Cursor）
-            DbHelper.TABLE_TODOS,       // ① 表名     → FROM todos
-            null,                       // 要哪些列  → null = 全部（）
-            "userId = ?",               // 筛选条件  → WHERE userId = ?
-            arrayOf(userId.toString()), // 把值填进 ? → 拆开写是为了防 SQL 注入，，，SQL 语句里的筛选条件往往不止一个
-            null,                       // 不用分组
-            null,                       // 不用分组后过滤
+            DbHelper.TABLE_TODOS,
+            null,
+            selection,
+            args.toTypedArray(),
+            null,
+            null,
             orderBy                     // 排序 → 直接拼进 SQL 的 ORDER BY（只允许传本类常量，绝不能用用户输入）
         ).use { cursor ->
             buildList {//创建一个可变动态列表作为接收者
@@ -30,7 +35,7 @@ class TodoRepository(context: Context) {
             }
         }
     }
-
+    /**负责根据当前的筛选条件，从数据库里把该显示的待办事项捞出来，返回成一份清单交给界面去显示*/
     suspend fun getById(id: Long): Todo? = withContext(Dispatchers.IO) {
         helper.readableDatabase.query(
             DbHelper.TABLE_TODOS,
@@ -70,7 +75,7 @@ class TodoRepository(context: Context) {
 //删除待办
     suspend fun setDone(id: Long, done: Boolean): Int = withContext(Dispatchers.IO) {//挂起函数，返回 Int
         val values = ContentValues().apply {//Android 提供的一个键值对容器，专门用来存放新的数据库列名和对应的值
-            put("isDone", if (done) 1 else 0)//ContentValues 类的一个实例方法，存放要写入库的数据
+            put("isDone", if (done) 1 else 0)
         }
         helper.writableDatabase.update(
             DbHelper.TABLE_TODOS,
@@ -80,10 +85,18 @@ class TodoRepository(context: Context) {
         )
     }
 
-    /**
-     * 开机后重新排提醒用：所有用户、未完成、截止时间还没到的待办。
-     * 不按 userId 过滤，因为重启时没人登录。
-     */
+    suspend fun setPinned(id: Long, pinned: Boolean): Int = withContext(Dispatchers.IO) {
+        val values = ContentValues().apply {
+            put("isPinned", if (pinned) 1 else 0)
+        }
+        helper.writableDatabase.update(
+            DbHelper.TABLE_TODOS,
+            values,
+            "id = ?",
+            arrayOf(id.toString())
+        )
+    }
+    /**把某一条待办事项标记为"置顶"或"取消置顶"，更新数据*/
     suspend fun listAllFuture(now: Long): List<Todo> = withContext(Dispatchers.IO) {
         helper.readableDatabase.query(
             DbHelper.TABLE_TODOS,
@@ -108,6 +121,7 @@ class TodoRepository(context: Context) {
         put("deadline", deadline)
         put("remindBeforeMinutes", remindBeforeMinutes)
         put("isDone", if (isDone) 1 else 0)
+        put("isPinned", if (isPinned) 1 else 0)
     }
 //把 Kotlin 对象变成数据库能接受的数据格式。
     private fun Cursor.toTodo(): Todo = Todo(
@@ -118,13 +132,14 @@ class TodoRepository(context: Context) {
         category = getString(getColumnIndexOrThrow("category")),
         deadline = getLong(getColumnIndexOrThrow("deadline")),
         remindBeforeMinutes = getInt(getColumnIndexOrThrow("remindBeforeMinutes")),
-        isDone = getInt(getColumnIndexOrThrow("isDone")) == 1
+        isDone = getInt(getColumnIndexOrThrow("isDone")) == 1,
+        isPinned = getInt(getColumnIndexOrThrow("isPinned")) == 1
     )//把数据库查询结果中的一行数据（Cursor），把 Kotlin 对象变成数据库能接受的数据格式。
 
     companion object {
-        /** 未完成在前，再按截止时间升序（早到期的在前）—— 默认排序 */
-        const val ORDER_BY_DEADLINE_ASC = "isDone ASC, deadline ASC"
-        /** 未完成在前，再按截止时间降序（晚到期的在前） */
-        const val ORDER_BY_DEADLINE_DESC = "isDone ASC, deadline DESC"
+        /** 置顶优先，未完成在前，再按截止时间升序（早到期的在前）—— 默认排序 */
+        const val ORDER_BY_DEADLINE_ASC = "isPinned DESC, isDone ASC, deadline ASC"
+        /** 置顶优先，未完成在前，再按截止时间降序（晚到期的在前） */
+        const val ORDER_BY_DEADLINE_DESC = "isPinned DESC, isDone ASC, deadline DESC"
     }
 }
