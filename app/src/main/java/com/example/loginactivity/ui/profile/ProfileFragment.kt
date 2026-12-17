@@ -45,17 +45,16 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         view.findViewById<MaterialButton>(R.id.btnSaveProfile).setOnClickListener { saveProfile() }
         view.findViewById<MaterialButton>(R.id.btnLogout).setOnClickListener { confirmLogout() }
         setupThemeSwitch()
-    }/**点击按钮实现对应功能*/
-
+    }
     /** 深色模式开关：先把状态显示成当前实际的深浅色，用户拨动后再保存并重建界面 */
     private fun setupThemeSwitch() {
-        switchDark.isChecked = themeManager.isDark()   // 先设状态，再挂监听，否则会误触发一次
-        switchDark.setOnCheckedChangeListener { _, checked ->
+        switchDark.isChecked = themeManager.isDark()
+        switchDark.setOnCheckedChangeListener { _, checked ->//系统自动传
             if (checked != themeManager.isDark()) {
-                themeManager.setDark(checked)   // 存 + 应用；界面会被系统重建，回来时 isChecked 重新读
+                themeManager.setDark(checked)
             }
         }
-    }
+    }/**让在最开始的时候让按钮的状态和他的模式对应*/
 
     override fun onResume() {
         super.onResume()
@@ -94,7 +93,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         val intent = Intent(requireContext(), LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
     //标志位，在启动目标 Activity之前，先强行把当前应用所有的页面历史记录（任务栈）全部清空，然后在一个全新的任务栈中启动这个目标页面。
-        startActivity(intent)//启动activity界面
+        startActivity(intent)
     }
 }
 /**“彻底退出登录”*/

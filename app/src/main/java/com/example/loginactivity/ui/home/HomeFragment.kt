@@ -16,11 +16,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-
-/**
- * 首页：问候语 + 一条主卡片 + 四个宫格入口。
- * 入口本身不做事，只是把底部导航切到对应的页签，真正的功能仍在原来的三个 Fragment 里。
- */
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private lateinit var repository: TodoRepository
@@ -66,10 +61,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onResume()
         if (ready) loadSummary()
     }
-/**，这里的ready变量，防止在 Fragment 的界面（View）还没完全准备好时，就提前去执行数据加载（loadSummary()），从而导致程序崩溃（空指针异常）*/
+/**防止在 Fragment 的界面（View）还没完全准备好时，就提前去执行数据加载（loadSummary()），从而导致程序崩溃（空指针异常）*/
 
     override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
+        super.onHiddenChanged(hidden)//获取当前手机系统时间的小时数
         if (!hidden && ready) loadSummary()
     }
 /**首页从别的页签切回来时，刷新一遍汇总数字。(参数是系统自动调的)*/

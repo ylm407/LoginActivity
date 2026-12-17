@@ -100,8 +100,8 @@ class TodoFragment : Fragment(R.layout.fragment_todo) //定义了一个名为 To
                     else TodoRepository.ORDER_BY_DEADLINE_ASC
         val keyword = searchEdit.text?.toString()?.trim().orEmpty()
         loadJob?.cancel()  // 上一次查询还没回来就取消，防止输入快时旧结果把新结果盖掉
-        loadJob = viewLifecycleOwner.lifecycleScope.launch {//协程启动
-            val todos = repository.listByUser(userId, order, keyword, selectedCategory)  // 获取这个用户的待办，可叠加关键词和分类筛选
+        loadJob = viewLifecycleOwner.lifecycleScope.launch {//绑定 Fragment 生命周期，防止泄漏
+            val todos = repository.listByUser(userId, order, keyword, selectedCategory)
             adapter.submitList(todos)
             emptyView.text = getString(  // 列表为空时按原因给不同提示
                 when {

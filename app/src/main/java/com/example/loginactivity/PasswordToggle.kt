@@ -3,11 +3,6 @@ package com.example.loginactivity
 import android.text.method.PasswordTransformationMethod
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-
-/**
- * 密码框右侧的眼睛图标：隐藏时显示「闭眼带斜杠」，点开显示明文时换成「睁眼」。
- * Material 自带的 password_toggle 正好是反过来的（隐藏时是睁眼），所以这里自己接管。
- */
 fun TextInputLayout.setupPasswordToggle(edit: TextInputEditText) {
     var visible = false
 

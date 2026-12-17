@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
     private var activeFragment: Fragment? = null
 
     private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->//自动传进来
             if (!granted) {
                 Toast.makeText(this, R.string.notify_permission_denied, Toast.LENGTH_LONG).show()
             }
@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
             focusFragment = FocusFragment()
             profileFragment = ProfileFragment()
             homeFragment = HomeFragment()
-        /**赋值给变量，真正造出三个页面对象*/
+
             supportFragmentManager.beginTransaction()
                 .add(R.id.fragmentContainer, profileFragment, TAG_PROFILE).hide(profileFragment)
                 .add(R.id.fragmentContainer, focusFragment, TAG_FOCUS).hide(focusFragment)
@@ -77,8 +77,7 @@ class MainActivity : AppCompatActivity() {
                 .add(R.id.fragmentContainer, homeFragment, TAG_HOME)
                 .commit()
             activeFragment = homeFragment }
-        /**开一个 Fragment 事务：把三个页面都加进容器 fragmentContainer，
-         * "我的"和"专注"加完立刻藏起来，只留"待办"显示，最后 commit() 提交生效。*/
+        /**开一个 Fragment 事务：把三个页面都加进容器 fragmentContainer*/
         else {
             // 屏幕旋转 / 进程被回收 / 切深浅色后重建，把原来的实例找回来
             todoFragment = supportFragmentManager.findFragmentByTag(TAG_TODO) as TodoFragment
