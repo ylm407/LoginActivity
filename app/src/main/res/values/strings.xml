@@ -95,7 +95,7 @@
     <string name="action_focus_discard">本次作废</string>
     <string name="focus_hint">计时期间请保持专注；暂停后随时可以继续</string>
     <string name="error_target_empty">请填写本次专注目标</string>
-    <string name="error_minutes_invalid">请输入 1 - 180 之间的分钟数</string>
+    <string name="error_minutes_invalid">请输入 0.1 - 180 之间的分钟数</string>
     <string name="toast_focus_started">专注开始，加油</string>
     <string name="toast_focus_paused">已暂停，随时可以继续</string>
     <string name="toast_focus_resumed">继续专注</string>

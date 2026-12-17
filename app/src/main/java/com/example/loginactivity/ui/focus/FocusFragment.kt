@@ -3,6 +3,7 @@ package com.example.loginactivity.ui.focus
 import android.os.Bundle  // Android SDK：保存/恢复状态用的数据容器
 import android.os.Handler  // Android SDK：往主线程消息队列里丢任务
 import android.os.Looper  // Android SDK：主线程的 Looper，Handler 要挂在它上面
+import android.view.MotionEvent  // Android SDK：触摸事件
 import android.view.View  // Android SDK：所有控件的基类
 import android.view.WindowManager  // Android SDK：窗口标志位（屏幕常亮）
 import android.widget.ProgressBar  // Android SDK：进度条控件
@@ -63,13 +64,17 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         btnDiscard = view.findViewById(R.id.btnDiscardFocus)  // 本次作废
         tvQuote = view.findViewById(R.id.tvQuote)  // 随机名言
         btnNewQuote = view.findViewById(R.id.btnNewQuote)  // 换一句名言
-        btnNewQuote.setOnClickListener { showRandomQuote() }  // 点刷新图标随机换一条
+        btnNewQuote.setOnClickListener {
+            clearErrors()  // 点别处也算重新操作，先清掉上次红字
+            showRandomQuote()
+        }  // 点刷新图标随机换一条
 
         btnPrimary.setOnClickListener { onPrimaryClick() }  // 一个按钮三种身份，点了再看当前是哪种状态
         btnStop.setOnClickListener { complete(early = true) }  // 提前结束：按完成处理
         btnDiscard.setOnClickListener { confirmDiscard() }  // 作废：先弹框确认
 
         clearErrorsOnEdit()  // 一改输入框就清掉上次的红字
+        clearErrorsOnTouch(view)  // 手指按到页面空白或输入框也清红字
         refresh()  // 可能上次没结束（切页、退后台），按存下来的状态把界面摆对
         showRandomQuote()  // 进页面先显示一条名言
     }
@@ -85,6 +90,23 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         }
     }
     /**当用一概输入框就把红字删掉，并且下面的大字和输入框内的字一样*/
+    private fun clearErrorsOnTouch(root: View) {
+        val listener = View.OnTouchListener { _, ev ->
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) clearErrors()
+            false  // 返回 false，不拦截点击，输入框和按钮照常工作
+        }
+        root.setOnTouchListener(listener)
+        etTarget.setOnTouchListener(listener)
+        etMinutes.setOnTouchListener(listener)
+    }
+    /**手指按到页面空白或任一输入框时，把两个红字清掉；只有再次点开始且校验不过才重新出现*/
+
+    private fun clearErrors() {
+        tilTarget.error = null
+        tilMinutes.error = null
+    }
+    /**清掉目标和时长输入框的红字报错*/
+
     private fun onPrimaryClick() {
         when (store.phase) {
             FocusTimerStore.Phase.IDLE -> startFocus()
@@ -95,7 +117,7 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
 
     private fun startFocus() {
         val target = etTarget.text?.toString()?.trim().orEmpty()  // 取目标，null 就当成空串
-        val minutes = etMinutes.text?.toString()?.toIntOrNull() ?: 0  // 转不成数字当 0
+        val minutes = etMinutes.text?.toString()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0  // 支持小数分钟，逗号小键盘当小数点
 
         tilTarget.error = null
         tilMinutes.error = null
@@ -103,12 +125,12 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
             tilTarget.error = getString(R.string.error_target_empty)
             return
         }
-        if (minutes !in 1..180) {
+        if (minutes !in 0.1..180.0) {
             tilMinutes.error = getString(R.string.error_minutes_invalid)
             return
         }
 
-        val totalMs = minutes * 60_000L  // 分钟换算成毫秒，统一用一个单位算，避免来回取整丢秒
+        val totalMs = (minutes * 60_000).toLong()  // 分钟换算成毫秒，统一用一个单位算，避免来回取整丢秒
         store.start(target, totalMs, System.currentTimeMillis())
         showRandomQuote()  // 每次开始专注换一条名言
         //调用FoucsFragment里面的start函数，把最一开始的信息存到SharedPreferences中
@@ -220,14 +242,14 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         /** 计时中或暂停中：按钮换成暂停/继续，输入框锁住，大字显示真实剩余时间 */
     private fun previewWhileIdle() {
         if (store.phase != FocusTimerStore.Phase.IDLE) return//在空闲的时候进入预览状态
-        val minutes = etMinutes.text?.toString()?.toIntOrNull() ?: 0
+        val minutes = etMinutes.text?.toString()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
         if (minutes <= 0) {
             tvTimer.text = TimeUtils.formatClock(0)
             progressTimer.max = 1
             progressTimer.progress = 0
             return
         }
-        val totalSec = minutes * 60
+        val totalSec = (minutes * 60).toInt()
         progressTimer.max = totalSec//输入总秒数
         progressTimer.progress = totalSec
         tvTimer.text = TimeUtils.formatClock(totalSec)

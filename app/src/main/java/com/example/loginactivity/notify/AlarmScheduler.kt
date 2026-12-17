@@ -12,9 +12,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 object AlarmScheduler {
-/**闹钟定时提醒调度器。它的核心作用是：计算出一个未来的时间点，
- * 让系统在app关闭时也能发送通知
- * */
     private const val TAG = "AlarmScheduler"
 
     /** 时间戳 → 日志里好读的文字，方便和手机当前时间对照 */

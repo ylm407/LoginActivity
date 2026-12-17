@@ -84,9 +84,8 @@ class MainActivity : AppCompatActivity() {
             focusFragment = supportFragmentManager.findFragmentByTag(TAG_FOCUS) as FocusFragment
             profileFragment = supportFragmentManager.findFragmentByTag(TAG_PROFILE) as ProfileFragment
             homeFragment = supportFragmentManager.findFragmentByTag(TAG_HOME) as HomeFragment
-        /**在屏幕旋转后，找回系统自动恢复的那四个 Fragment 实例，防止空引用，或者不小心又新建了四个重复的 Fragment。导致数据不同步*/
 
-            val tabId = savedInstanceState.getInt(KEY_TAB, R.id.nav_home)//从状态包里拿出一个叫 KEY_TAB 的数字，如果拿不到，就默认是首页的 ID/
+            val tabId = savedInstanceState.getInt(KEY_TAB, R.id.nav_home)//默认值是首页
             activeFragment = when (tabId) {
                 R.id.nav_todo -> todoFragment
                 R.id.nav_focus -> focusFragment
