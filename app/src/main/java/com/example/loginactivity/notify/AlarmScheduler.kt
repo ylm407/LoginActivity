@@ -13,8 +13,6 @@ import java.util.Date
 import java.util.Locale
 object AlarmScheduler {
     private const val TAG = "AlarmScheduler"
-
-    /** 时间戳 → 日志里好读的文字，方便和手机当前时间对照 */
     private fun fmt(millis: Long): String =
         SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date(millis))
 
@@ -26,10 +24,9 @@ object AlarmScheduler {
         //向 Android 系统申请一个AlarmManager，如果不是返回一个null防止崩溃
         val pendingIntent = buildPendingIntent(context, todo, PendingIntent.FLAG_UPDATE_CURRENT)//调用下面函数，定时启动ReminderReceiver
 
-        // Android 12(S) 起精确闹钟要单独授权；没授权就退化成非精确的 set()，至少还能响
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {//系统版本加权限判断
             alarmManager.set(
-                //向 Android 系统注册一个“一次性”的定时任务
                 AlarmManager.RTC_WAKEUP,//闹钟类型
                 triggerAt,
                 pendingIntent
@@ -44,7 +41,7 @@ object AlarmScheduler {
             Log.d(TAG, "已排精确闹钟，待办[${todo.id}] 触发于 ${fmt(triggerAt)}")
         }
     }
-
+     /**Android 12(S) 起精确闹钟要单独授权；没授权就退化成非精确的 set()，至少还能响*/
     fun cancel(context: Context, todoId: Long) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val pendingIntent = PendingIntent.getBroadcast(
@@ -64,18 +61,16 @@ object AlarmScheduler {
     private fun buildPendingIntent(context: Context, todo: Todo, flags: Int): PendingIntent
     {
         val intent = Intent(context, ReminderReceiver::class.java).apply{
-            //创建一个intent对象，定时任务出发时启动ReminderReceiverputExtra(ReminderReceiver.EXTRA_TODO_ID, todo.id)
-
             putExtra(ReminderReceiver.EXTRA_TITLE, todo.title)
             putExtra(
                 ReminderReceiver.EXTRA_CONTENT,
                 todo.description.ifBlank { context.getString(R.string.notify_todo_default_content) }
-            )//利用PutExtra打包数据并绑定ReminderReceive的标签和用户待办的id title description
+            )
         }
         return PendingIntent.getBroadcast(
             context,//用谁的身份发
             todo.id.toInt(),//委托编号，同id会覆盖旧的
-            intent,//内容
+            intent,
             flags or PendingIntent.FLAG_IMMUTABLE//开关：更新旧值 + 内容不可被改
         )
     }/**打包一个“待处理的广播”，用来在未来某个时刻（比如闹钟响了）自动通知系统去执行“弹出提醒”的操作*/

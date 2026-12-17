@@ -117,4 +117,6 @@
     <string name="action_dark_mode">深色模式</string>
     <string name="confirm_logout_title">退出登录</string>
     <string name="confirm_logout_message">退出后需要重新输入账号密码，确定退出吗？</string>
+    <string name="home_section_todo">最近待办</string>
+    <string name="home_todos_empty">暂无未完成的待办</string>
 </resources>

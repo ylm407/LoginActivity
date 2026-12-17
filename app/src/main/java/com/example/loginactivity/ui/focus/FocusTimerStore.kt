@@ -2,13 +2,6 @@ package com.example.loginactivity.ui.focus
 
 import android.content.Context  // Android SDK：取 SharedPreferences 要用
 
-/**
- * 专注计时的状态仓库。
- *
- * 只存三样东西：状态、本次开始的时间戳、暂停前已经累计跑了多久。
- * 不存“还剩多少秒”——剩余时间每次都现算，这样切页、退到后台、甚至进程被杀，
- * 回来读时间戳就能立刻算出正确的剩余时间，不依赖内存里的计时器有没有活着。
- */
 class FocusTimerStore(context: Context) {
     enum class Phase { IDLE, RUNNING, PAUSED }//定义一个枚举类，里面只有空闲，运行中  暂停 三种状态
 
@@ -17,14 +10,11 @@ class FocusTimerStore(context: Context) {
 
     var phase: Phase//自定义属性访问器
         get() = when (prefs.getInt(KEY_PHASE, Phase.IDLE.ordinal)) {
-            //.ordinal是 Kotlin 给每个枚举状态自动分配的号，这里的条件就是取出系统自动编号
             Phase.RUNNING.ordinal -> Phase.RUNNING
             Phase.PAUSED.ordinal -> Phase.PAUSED
             else -> Phase.IDLE
         }
         private set(value) = prefs.edit().putInt(KEY_PHASE, value.ordinal).apply()
-    /**最后这个状态返回给调用它的代码，变量在被调用时相当于也调用了这两个方法，实时在临时会话中进行更新和读取
-     * 这样可以保存状态*/
     var target: String
         get() = prefs.getString(KEY_TARGET, "").orEmpty()
         private set(value) = prefs.edit().putString(KEY_TARGET, value).apply()

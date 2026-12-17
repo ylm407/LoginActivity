@@ -16,13 +16,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.loginactivity.MainActivity
 import com.example.loginactivity.R
+import com.example.loginactivity.ui.todo.AddEditTodoActivity
 
 object NotificationHelper {//创建一个单例
 
     private const val TAG = "NotificationHelper"
 
-    const val CHANNEL_REMINDER = "reminder"//定义一个字符串常量，创建通知渠道的ID
-    const val CHANNEL_FOCUS = "focus"//同上
+    const val CHANNEL_REMINDER = "reminder"//渠道的ID
+    const val CHANNEL_FOCUS = "focus"//
 
     private const val FOCUS_NOTIFICATION_ID = 10086//专注完成”通知的唯一身份标识
 
@@ -36,7 +37,6 @@ object NotificationHelper {//创建一个单例
                 context.getString(R.string.channel_reminder),
                 NotificationManager.IMPORTANCE_HIGH
             )
-            //创建待办通知渠道 渠道id  渠道名称  渠道重要性
         )
         manager.createNotificationChannel(
             NotificationChannel(
@@ -69,22 +69,23 @@ object NotificationHelper {//创建一个单例
 
         val contentIntent = PendingIntent.getActivity(//创建一个启动activity的延迟执行意图，专门用于在未来启动一个 Activity
             context,
-            todoId.toInt(),//区分不同PendingIntent的编码
-            Intent(context, MainActivity::class.java),//点击后打开mainactivity
+            todoId.toInt(),
+            Intent(context, AddEditTodoActivity::class.java)
+                .putExtra(AddEditTodoActivity.EXTRA_TODO_ID, todoId),
             FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
              //标志位，告诉系统组合控制组件的运行模式或安全策略，这里是更新和不可修改
         )
-/**构建点击后的跳转逻辑*/
-        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)//通道和方法建立联系
-            .setSmallIcon(R.drawable.ic_todo)//显示小图标
+     /**构建点击后的跳转逻辑*/
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_todo)
             .setContentTitle(context.getString(R.string.notify_todo_title, title))
-            .setContentText(content)//设置通知的正文内容
+            .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))//：允许用户用手指把通知往下拉，展开看完整的长文本
-            .setPriority(NotificationCompat.PRIORITY_HIGH)//设置高优先级
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)//点完自动消失
             .setContentIntent(contentIntent)
             .build()
-/** 配置通知的各项属性*/
+      /** 配置通知的各项属性*/
       NotificationManagerCompat.from(context).notify(todoId.toInt(), notification)
       Log.d(TAG, "已发出待办通知 id=${todoId.toInt()} 标题=$title")
     }

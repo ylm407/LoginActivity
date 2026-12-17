@@ -19,7 +19,7 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
     private val onLongClick: (Todo) -> Unit,
     private val onDoneChanged: (Todo, Boolean) -> Unit,
     private val onPinClick: (Todo) -> Unit
-) : RecyclerView.Adapter<TodoAdapter.TodoViewHolder>() {//继承并指定当前适配器使用哪种类型的 ViewHolder
+) : RecyclerView.Adapter<TodoAdapter.TodoViewHolder>() {
 
     private val items = mutableListOf<Todo>()
     fun submitList(list: List<Todo>) {
@@ -44,11 +44,11 @@ class TodoAdapter(  // 适配器：把一堆 Todo 变成一屏可滚动的卡片
     inner class TodoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val card: MaterialCardView = itemView.findViewById(R.id.cardTodo)  // 整张卡片，用来挂点击和长按
         private val cbDone: MaterialCheckBox = itemView.findViewById(R.id.cbDone)  // 左侧复选框
-        private val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)  // 标题
-        private val tvDesc: TextView = itemView.findViewById(R.id.tvDesc)  // 描述
-        private val tvCategory: TextView = itemView.findViewById(R.id.tvCategory)  // 分类标签
-        private val tvDeadline: TextView = itemView.findViewById(R.id.tvDeadline)  // 截止时间
-        private val ivPin: ImageView = itemView.findViewById(R.id.ivPin)  // 置顶图钉
+        private val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)
+        private val tvDesc: TextView = itemView.findViewById(R.id.tvDesc)
+        private val tvCategory: TextView = itemView.findViewById(R.id.tvCategory)
+        private val tvDeadline: TextView = itemView.findViewById(R.id.tvDeadline)
+        private val ivPin: ImageView = itemView.findViewById(R.id.ivPin)
 
         fun bind(todo: Todo) {
             val context = itemView.context//获取当前视图所在的上下文

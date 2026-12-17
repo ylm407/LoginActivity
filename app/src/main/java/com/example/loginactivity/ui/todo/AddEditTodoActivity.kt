@@ -33,12 +33,11 @@ class AddEditTodoActivity : AppCompatActivity() {
     private lateinit var etDesc: TextInputEditText  // 描述输入框本体
     private lateinit var spinnerCategory: Spinner
     private lateinit var spinnerRemind: Spinner
-    private lateinit var btnPickDeadline: MaterialButton  // "选择截止时间"按钮
+    private lateinit var btnPickDeadline: MaterialButton
     private lateinit var tvDeadline: TextView  // 按钮下方那行已选时间
     private lateinit var btnSave: MaterialButton
 
     private lateinit var categories: Array<String>
-    /**使用延迟，防判空（未初始化状态）*/
     private val repository by lazy { TodoRepository(this) }  //
     private val session by lazy { SessionManager(this) }  //
     //数据库和会话状态开销较大，这里使用lazy函数在第一次调用时才执行
@@ -50,7 +49,7 @@ class AddEditTodoActivity : AppCompatActivity() {
     private var existing: Todo? = null//暂存从数据库把原记录查回来的那条待办；只有编辑模式会用它
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)//重写父类，保存和恢复页面状态
+        super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_todo)//加载布局到屏幕上
         applyImeInsets()  // 让底部保存按钮不被键盘盖住
      /**页面出生与界面加载*/
@@ -68,11 +67,11 @@ class AddEditTodoActivity : AppCompatActivity() {
         updateDeadlineText()
         /**界面组件的初始化与配置*/
         btnPickDeadline.setOnClickListener { pickDeadline() }
-        btnSave.setOnClickListener { save() }  // 第二行：当用户点击“保存”按钮时，触发 save() 方法，执行数据校验、存入本地数据库（SQLite）以及设置闹钟提醒的逻辑
+        btnSave.setOnClickListener { save() }
         if (todoId != -1L) {
             loadExistingTodo()  // 查库回填之前的数据供用户修改
         }
-        /**把两个按钮接到各自的函数上，然后判断当前是新增还是编辑*/
+
     }
 
     private fun bindViews() {
@@ -91,13 +90,13 @@ class AddEditTodoActivity : AppCompatActivity() {
     }
     /** 用户一改标题，就把上一次的红字清掉 */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) tilTitle.error = null
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) tilTitle.error = null//确认点击动作
         return super.dispatchTouchEvent(ev)
     }
     /** 手指按到屏幕任何地方就先清红字，只有点「保存」且校验不过时才重新出现 */
     private fun applyImeInsets() {
         val root = findViewById<View>(R.id.root)
-        ViewCompat.setOnApplyWindowInsetsListener(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root)//监听系统的占用区域报告
         { view, insets ->  // view 就是 root，insets 是各类系统占用区域的报告
             view.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)  // 键盘多高，底部内边距就留多高
             insets  // 原样返回

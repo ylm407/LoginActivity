@@ -20,22 +20,22 @@ import com.google.android.material.textfield.TextInputEditText  // Material 库�
 import com.google.android.material.textfield.TextInputLayout  // Material 库：输入框外壳，负责 hint 和报错
 import kotlin.random.Random  // Kotlin 标准库：随机抽名言
 
-class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传入布局文件
+class FocusFragment : Fragment(R.layout.fragment_focus) {
 
-    private lateinit var tilTarget: TextInputLayout  // 目标输入框外壳，用来显示红色错误
-    private lateinit var etTarget: TextInputEditText  // 目标输入框，用户打字的地方
+    private lateinit var tilTarget: TextInputLayout
+    private lateinit var etTarget: TextInputEditText
     private lateinit var tilMinutes: TextInputLayout  // 时长输入框外壳
     private lateinit var etMinutes: TextInputEditText  // 时长输入框
     private lateinit var tvTimer: TextView  // 大字倒计时
-    private lateinit var progressTimer: ProgressBar  // 横向进度条
-    private lateinit var btnPrimary: MaterialButton  // 主按钮：开始 / 暂停 / 继续，按状态换文字
-    private lateinit var btnStop: MaterialButton  // 提前结束：算作完成
-    private lateinit var btnDiscard: MaterialButton  // 本次作废：不留记录
-    private lateinit var tvQuote: TextView  // 随机名言
-    private lateinit var btnNewQuote: MaterialButton  // 换一句名言
-    private var quoteIndex = -1  // 保证第一次抽签时能顺利抽到第一句话，不会被防重复逻辑给卡住
+    private lateinit var progressTimer: ProgressBar
+    private lateinit var btnPrimary: MaterialButton
+    private lateinit var btnStop: MaterialButton
+    private lateinit var btnDiscard: MaterialButton
+    private lateinit var tvQuote: TextView
+    private lateinit var btnNewQuote: MaterialButton
+    private var quoteIndex = -1
 
-    private lateinit var store: FocusTimerStore  // 计时状态放在 SharedPreferences 里，不靠内存变量
+    private lateinit var store: FocusTimerStore
 
     private val handler = Handler(Looper.getMainLooper())//找得线程自带的给消息循环的类，并把handler绑在主线程looper上
 
@@ -49,9 +49,9 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
     }
     /**每次执行时刷新界面，这里利用run（）让系统能够在0.2秒后自动自行代码，形成循环。*/
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {  // View 创建完成后回调
-        super.onViewCreated(view, savedInstanceState)  // 执行一遍父类（Fragment）里同名的方法
+        super.onViewCreated(view, savedInstanceState)
 
-        store = FocusTimerStore(requireContext())  // 状态仓库，读写的是磁盘上的一个小 xml
+        store = FocusTimerStore(requireContext())
 
         tilTarget = view.findViewById(R.id.tilFocusTarget)  // 绑定控件
         etTarget = view.findViewById(R.id.etFocusTarget)
@@ -59,22 +59,22 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
         etMinutes = view.findViewById(R.id.etFocusMinutes)
         tvTimer = view.findViewById(R.id.tvTimer)
         progressTimer = view.findViewById(R.id.progressTimer)
-        btnPrimary = view.findViewById(R.id.btnStartFocus)  // 主按钮
-        btnStop = view.findViewById(R.id.btnStopFocus)  // 提前结束
-        btnDiscard = view.findViewById(R.id.btnDiscardFocus)  // 本次作废
-        tvQuote = view.findViewById(R.id.tvQuote)  // 随机名言
-        btnNewQuote = view.findViewById(R.id.btnNewQuote)  // 换一句名言
+        btnPrimary = view.findViewById(R.id.btnStartFocus)
+        btnStop = view.findViewById(R.id.btnStopFocus)
+        btnDiscard = view.findViewById(R.id.btnDiscardFocus)
+        tvQuote = view.findViewById(R.id.tvQuote)
+        btnNewQuote = view.findViewById(R.id.btnNewQuote)
         btnNewQuote.setOnClickListener {
             clearErrors()  // 点别处也算重新操作，先清掉上次红字
             showRandomQuote()
         }  // 点刷新图标随机换一条
 
-        btnPrimary.setOnClickListener { onPrimaryClick() }  // 一个按钮三种身份，点了再看当前是哪种状态
+        btnPrimary.setOnClickListener { onPrimaryClick() }
         btnStop.setOnClickListener { complete(early = true) }  // 提前结束：按完成处理
         btnDiscard.setOnClickListener { confirmDiscard() }  // 作废：先弹框确认
 
-        clearErrorsOnEdit()  // 一改输入框就清掉上次的红字
-        clearErrorsOnTouch(view)  // 手指按到页面空白或输入框也清红字
+        clearErrorsOnEdit()
+        clearErrorsOnTouch(view)
         refresh()  // 可能上次没结束（切页、退后台），按存下来的状态把界面摆对
         showRandomQuote()  // 进页面先显示一条名言
     }
@@ -130,10 +130,9 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
             return
         }
 
-        val totalMs = (minutes * 60_000).toLong()  // 分钟换算成毫秒，统一用一个单位算，避免来回取整丢秒
+        val totalMs = (minutes * 60_000).toLong()  // 分钟换算成毫秒
         store.start(target, totalMs, System.currentTimeMillis())
-        showRandomQuote()  // 每次开始专注换一条名言
-        //调用FoucsFragment里面的start函数，把最一开始的信息存到SharedPreferences中
+        showRandomQuote()
         Toast.makeText(requireContext(), R.string.toast_focus_started, Toast.LENGTH_SHORT).show()
         startTicking()  // 把刷新循环拉起来
         refresh()
@@ -288,7 +287,7 @@ class FocusFragment : Fragment(R.layout.fragment_focus) {  // 构造时直接传
 
     /**停止刷新循环：移除尚未执行的 ticker，循环立即中断。*/
     override fun onResume() {
-        super.onResume()//Activity进入“已恢复”状态，进入前台，并且准备好与用户进行交互时，系统就会调用这个方法
+        super.onResume()
         if (!this::store.isInitialized) return  // View 还没建好时不碰
         refresh()
         if (store.phase == FocusTimerStore.Phase.RUNNING) startTicking()
